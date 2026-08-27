@@ -17,6 +17,7 @@
       --text-light: #7a8b76;
       --border: #e2ebd8;
       --accent: #d97736;
+      --danger: #d9534f;
       --radius: 14px;
     }
 
@@ -69,6 +70,7 @@
     .btn-primary { background: var(--primary); color: white; }
     .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
     .btn-accent { background: var(--accent); color: white; margin-top: 8px; }
+    .btn-danger { background: var(--danger); color: white; }
 
     .search-box, .input-field, textarea, select { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 12px; margin-bottom: 8px; outline: none; background: var(--bg); }
     label { font-size: 11px; font-weight: 600; color: var(--text-light); margin-bottom: 4px; display: block; }
@@ -87,10 +89,9 @@
     .chip.active { background: var(--primary); color: white; border-color: var(--primary); }
 
     .product-list { display: flex; flex-direction: column; gap: 10px; }
-    .product-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; cursor: pointer; transition: transform 0.1s ease; }
+    .product-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; cursor: pointer; }
     .product-card:active { transform: scale(0.98); }
-    .product-icon-box { font-size: 28px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-    .product-icon-box img { width: 100%; height: 100%; object-fit: cover; }
+    .product-icon-box { font-size: 28px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .product-info { flex-grow: 1; }
     .product-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; }
     .product-meta { font-size: 11px; color: var(--text-light); margin-top: 2px; }
@@ -104,10 +105,10 @@
     .modal-overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
     .modal-overlay.active { display: flex; }
     .modal-card { background: var(--card-bg); border-radius: 16px; padding: 16px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; position: relative; }
-    .modal-close { position: absolute; top: 12px; right: 12px; border: none; background: rgba(0,0,0,0.2); color: white; border-radius: 50%; width: 28px; height: 28px; font-weight: 700; cursor: pointer; z-index: 5; }
+    .modal-close { position: absolute; top: 12px; right: 12px; border: none; background: rgba(0,0,0,0.4); color: white; border-radius: 50%; width: 28px; height: 28px; font-weight: 700; cursor: pointer; z-index: 5; }
     .modal-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
     
-    .modal-img-container { width: 100%; height: 200px; background: var(--primary-light); border-radius: 12px; margin: 8px 0 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
+    .modal-img-container { width: 100%; height: 210px; background: var(--primary-light); border-radius: 12px; margin: 8px 0 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
     .modal-img-container img { width: 100%; height: 100%; object-fit: cover; }
 
     .recipe-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; background: var(--bg); cursor: pointer; }
@@ -115,7 +116,9 @@
     .recipe-step { font-size: 11px; margin-top: 6px; line-height: 1.4; display: none; padding-top: 6px; border-top: 1px dashed var(--border); }
     .recipe-card.open .recipe-step { display: block; }
 
-    .reaction-item { background: var(--bg); border-left: 3px solid var(--accent); padding: 8px; border-radius: 6px; margin-bottom: 6px; font-size: 11px; }
+    .reaction-item { background: var(--bg); border-left: 3px solid var(--accent); padding: 8px; border-radius: 6px; margin-bottom: 6px; font-size: 11px; display: flex; justify-content: space-between; align-items: flex-start; }
+    .reaction-actions { display: flex; gap: 4px; }
+    .btn-mini { font-size: 9px; padding: 3px 6px; border-radius: 4px; border: none; cursor: pointer; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -139,13 +142,13 @@
     <!-- TAB 1: HOME -->
     <section id="tab-home" class="tab-content active">
       <div class="today-box">
-        <div class="today-title">🌟 Меню на сьогодні (Пропозиція):</div>
+        <div class="today-title">🌟 Меню на сьогодні (Рекомендація МОЗ):</div>
         <div class="today-food" id="today-food-name">Завантаження...</div>
         <div class="today-tip" id="today-food-tip">Починайте з 1/2 чайної ложки вранці.</div>
         <div class="today-actions">
           <button class="btn-sm btn-accept" onclick="acceptTodayOffer()">✅ Дати сьогодні</button>
           <button class="btn-sm btn-recipe" onclick="openTodayRecipe()">📖 Відкрити рецепт</button>
-          <button class="btn-sm btn-change" onclick="nextTodayOffer()">🔄 Інша</button>
+          <button class="btn-sm btn-change" onclick="nextTodayOffer()">🔄 Інша пропозиція</button>
         </div>
       </div>
 
@@ -166,6 +169,7 @@
       <!-- JOURNAL -->
       <div class="card">
         <div class="card-title">📝 Запис реакції / Що їли</div>
+        <input type="hidden" id="editing-log-id" value="">
         <label>Продукт:</label>
         <input type="text" id="log-product" class="input-field" placeholder="Наприклад: Броколі 1/2 ч.л.">
         
@@ -180,9 +184,10 @@
         <label>Примітка / Коментар:</label>
         <textarea id="log-note" rows="2" class="input-field" placeholder="Їла з апетитом..."></textarea>
         
-        <button class="btn btn-primary" onclick="addReactionLog()">Зберегти запис</button>
+        <button class="btn btn-primary" id="btn-save-log" onclick="saveReactionLog()">Зберегти запис</button>
+        <button class="btn btn-outline" id="btn-cancel-edit" onclick="resetLogForm()" style="display:none; margin-top:4px;">Скасувати редагування</button>
 
-        <div style="margin-top: 12px; font-weight: 700; font-size: 12px;">Останні записи:</div>
+        <div style="margin-top: 12px; font-weight: 700; font-size: 12px;">Історія записів:</div>
         <div id="reaction-history" style="margin-top: 6px;"></div>
       </div>
     </section>
@@ -204,8 +209,32 @@
       <div class="card">
         <div class="card-title">
           <span>Повна база продуктів</span>
-          <span style="font-size:10px; color:var(--text-light);" id="prod-count">Продукти</span>
+          <button class="btn-sm btn-accept" style="flex:none;" onclick="toggleAddProductForm()">+ Додати свій</button>
         </div>
+
+        <!-- FORM ADD PRODUCT -->
+        <div id="add-product-form" style="display:none; background:var(--primary-light); padding:10px; border-radius:10px; margin-bottom:12px;">
+          <div style="font-weight:700; font-size:12px; margin-bottom:6px;">Новий продукт:</div>
+          <input type="text" id="new-prod-name" class="input-field" placeholder="Назва (напр. Авокадо)">
+          <div style="display:flex; gap:6px;">
+            <select id="new-prod-cat" class="input-field">
+              <option value="Овочі">Овочі</option>
+              <option value="Каші">Каші</option>
+              <option value="Фрукти">Фрукти</option>
+              <option value="М'ясо">М'ясо</option>
+              <option value="Риба">Риба</option>
+              <option value="Молочка">Молочка</option>
+              <option value="Бобові">Бобові</option>
+              <option value="Алергени">Алергени</option>
+            </select>
+            <input type="text" id="new-prod-icon" class="input-field" placeholder="Емодзі 🥑" style="width:90px;">
+          </div>
+          <input type="text" id="new-prod-age" class="input-field" placeholder="Рекомендований вік (напр. 6 міс+)" value="6 міс+">
+          <textarea id="new-prod-safe" class="input-field" placeholder="Опис безпечної подачі та нарізки..."></textarea>
+          <input type="text" id="new-prod-img" class="input-field" placeholder="URL фото нарізки (необов'язково)">
+          <button class="btn btn-primary" onclick="addNewProduct()">Зберегти продукт</button>
+        </div>
+
         <input type="text" id="product-search" class="search-box" placeholder="🔍 Назва продукту..." oninput="filterProducts()">
         <div class="filter-chips" id="cat-chips">
           <div class="chip active" onclick="filterCat('Всі', event)">Всі</div>
@@ -255,7 +284,7 @@
 
       <div class="card" style="border: 1px dashed var(--primary);">
         <div class="card-title">💾 Резервне копіювання</div>
-        <p style="font-size:11px; color:var(--text-light); margin-bottom: 8px;">Збережіть файл із прогресом на iPhone, щоб ніколи не втратити дані:</p>
+        <p style="font-size:11px; color:var(--text-light); margin-bottom: 8px;">Збережіть файл із прогресом на пристрій:</p>
         <button class="btn btn-outline" onclick="exportData()" style="margin-bottom:8px;">📥 Скачати резервну копію (Backup)</button>
         
         <label for="import-file" class="btn btn-accent" style="cursor:pointer; text-align:center;">📤 Відновити з файлу копії</label>
@@ -270,7 +299,7 @@
       <button class="modal-close" onclick="closeProductModal()">✕</button>
 
       <div class="modal-img-container">
-        <img id="modal-real-img" src="" alt="Візуалізація подачі">
+        <img id="modal-real-img" src="" alt="Правильна подача продукту">
       </div>
 
       <div class="modal-head">
@@ -281,7 +310,7 @@
       </div>
 
       <div>
-        <h4 style="font-size:13px; font-weight:700; color:var(--accent);">🥑 Правила подачі та текстури:</h4>
+        <h4 style="font-size:13px; font-weight:700; color:var(--accent);">📐 Правила подачі та безпечна нарізка:</h4>
         <p style="font-size:12px; line-height:1.4; color:var(--text); margin-top:4px;" id="modal-safe-text"></p>
       </div>
 
@@ -307,6 +336,9 @@
   <script>
     const DEFAULT_PROFILE = { name: "Софійка", birthDate: "2026-05-02", startDate: "2026-11-02" };
 
+    // Порядок категорій за МОЗ/AAP: 1. Овочі, 2. Каші, 3. Фрукти, 4. М'ясо/Алергени...
+    const CATEGORY_PRIORITY = { "Овочі": 1, "Каші": 2, "Фрукти": 3, "М'ясо": 4, "Алергени": 5, "Молочка": 6, "Риба": 7, "Бобові": 8 };
+
     const initialProducts = [
       { name: "Кабачок", cat: "Овочі", icon: "🥒", status: "Заплановано", age: "6 міс+", safe: "М'які брусочки завдовжки з палець на пару або гомогенне пюре.", img: "https://images.unsplash.com/photo-1598170845058-12ef4a45753b?w=600&auto=format&fit=crop&q=80" },
       { name: "Броколі", cat: "Овочі", icon: "🥦", status: "Заплановано", age: "6 міс+", safe: "Суцвіття з довгою ніжкою (3-4 см), зварене на пару до м'якості.", img: "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=600&auto=format&fit=crop&q=80" },
@@ -318,9 +350,9 @@
       { name: "Буряк", cat: "Овочі", icon: "🔴", status: "Заплановано", age: "7 міс+", safe: "Запечений або відварений м'якими соломками.", img: "https://images.unsplash.com/photo-1528825871115-3581a5387919?w=600&auto=format&fit=crop&q=80" },
       { name: "Гречка", cat: "Каші", icon: "🥣", status: "Заплановано", age: "6 міс+", safe: "Добре розварена густа або рідка каша без солі.", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
       { name: "Вівсянка", cat: "Каші", icon: "🌾", status: "Заплановано", age: "6.5 міс+", safe: "М'які плющені пластівці, добре розварені на воді.", img: "https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=600&auto=format&fit=crop&q=80" },
-      { name: "Яблуко", cat: "Фрукти", icon: "🍎", status: "Заплановано", age: "6.5 міс+", safe: "Тільки запечене або пропарене скибочками (сире тверде — табу!).", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&auto=format&fit=crop&q=80" },
+      { name: "Яблуко", cat: "Фрукти", icon: "🍎", status: "Заплановано", age: "6.5 міс+", safe: "Тільки запечене або пропарене скибочками (сире тверде — небезпечно!).", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&auto=format&fit=crop&q=80" },
       { name: "Банан", cat: "Фрукти", icon: "🍌", status: "Заплановано", age: "6.5 міс+", safe: "Стиглий, половинка зі здертою шкіркою для зручного тримання.", img: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=600&auto=format&fit=crop&q=80" },
-      { name: "Авокадо", cat: "Фрукти", icon: "🥑", status: "Заплановано", age: "6 міс+", safe: "М'яка скибочка (обваляти в меленій гречці для хвату).", img: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=600&auto=format&fit=crop&q=80" },
+      { name: "Авокадо", cat: "Фрукти", icon: "🥑", status: "Заплановано", age: "6 міс+", safe: "М'яка скибочка (обваляти в меленій гречці для зручного хвату).", img: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=600&auto=format&fit=crop&q=80" },
       { name: "Груша", cat: "Фрукти", icon: "🍐", status: "Заплановано", age: "6.5 міс+", safe: "Дуже м'яка стигла груша або запечена скибочками.", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=600&auto=format&fit=crop&q=80" },
       { name: "Індичка", cat: "М'ясо", icon: "🍗", status: "Заплановано", age: "7 міс+", safe: "Ніжне пюре або довга волокниста паличка/фрикаделька.", img: "https://images.unsplash.com/photo-1514944288352-fffac99f0bdf?w=600&auto=format&fit=crop&q=80" },
       { name: "Кролик", cat: "М'ясо", icon: "🥩", status: "Заплановано", age: "7 міс+", safe: "Відварене м'ясо розім'яте або порізане вздовж волокон.", img: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=600&auto=format&fit=crop&q=80" },
@@ -336,18 +368,10 @@
     let offerIndex = 0;
     let selectedModalProduct = null;
     let currentTodayProduct = null;
-
-    // Синхронізація локальної бази зі сталими фотографіями
-    let storedDB = JSON.parse(localStorage.getItem('productsDB'));
-    let productsDB = initialProducts.map(initItem => {
-      const storedItem = storedDB ? storedDB.find(s => s.name === initItem.name) : null;
-      return {
-        ...initItem,
-        status: storedItem ? storedItem.status : initItem.status
-      };
-    });
-
     let currentCategory = "Всі";
+
+    let storedDB = JSON.parse(localStorage.getItem('productsDB'));
+    let productsDB = storedDB || initialProducts;
 
     function saveAllToStorage() {
       localStorage.setItem('babyProfile', JSON.stringify(babyProfile));
@@ -414,28 +438,34 @@
       renderTodayOffer();
     }
 
+    // Алгоритм пропозиції за рекомендаціями МОЗ
     function renderTodayOffer() {
-      const plannedList = productsDB.filter(p => p.status === 'Заплановано' || p.status === 'Тестується');
+      // Сортуємо не введені продукти за пріоритетом категорій
+      const plannedList = productsDB
+        .filter(p => p.status === 'Заплановано' || p.status === 'Тестується')
+        .sort((a, b) => (CATEGORY_PRIORITY[a.cat] || 99) - (CATEGORY_PRIORITY[b.cat] || 99));
+
       const introducedList = productsDB.filter(p => p.status === 'Введено');
 
       if (plannedList.length === 0) {
-        document.getElementById('today-food-name').innerText = `🎉 Усі продукти введено!`;
-        document.getElementById('today-food-tip').innerText = `Ви можете міксувати будь-які продукти з бази.`;
+        document.getElementById('today-food-name').innerText = `🎉 Усі продукти з бази вже введено!`;
+        document.getElementById('today-food-tip').innerText = `Ви можете вільно комбінувати їх у меню.`;
         currentTodayProduct = null;
         return;
       }
 
       const curr = plannedList[offerIndex % plannedList.length];
       currentTodayProduct = curr;
-      let comboText = `${curr.icon} ${curr.name}`;
+      let comboText = `${curr.icon || '🥣'} ${curr.name}`;
       
+      // Беруться ТІЛЬКИ ті продукти, які реально «Введено»
       if (introducedList.length > 0 && Math.random() > 0.4) {
         const safeBase = introducedList[Math.floor(Math.random() * introducedList.length)];
-        comboText = `${safeBase.icon} ${safeBase.name} + ${curr.icon} ${curr.name}`;
+        comboText = `${safeBase.icon || '🥣'} ${safeBase.name} + ${curr.icon || '🥣'} ${curr.name}`;
       }
 
       document.getElementById('today-food-name').innerHTML = `<span>${comboText}</span>`;
-      document.getElementById('today-food-tip').innerHTML = `<b>Подача:</b> ${curr.safe}`;
+      document.getElementById('today-food-tip').innerHTML = `<b>Опис подачі:</b> ${curr.safe}`;
     }
 
     function openTodayRecipe() {
@@ -471,13 +501,13 @@
       if (!prod) return;
       selectedModalProduct = prod;
 
-      document.getElementById('modal-title').innerText = prod.name;
+      document.getElementById('modal-title').innerText = `${prod.icon || ''} ${prod.name}`;
       document.getElementById('modal-meta').innerText = `Категорія: ${prod.cat} • Вік: ${prod.age}`;
       document.getElementById('modal-safe-text').innerText = prod.safe;
       document.getElementById('modal-status-select').value = prod.status;
 
       const imgEl = document.getElementById('modal-real-img');
-      imgEl.src = prod.img;
+      imgEl.src = prod.img || 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600&auto=format&fit=crop&q=80';
 
       document.getElementById('product-modal').classList.add('active');
     }
@@ -496,35 +526,91 @@
       }
     }
 
-    function saveProfile() {
-      babyProfile.name = document.getElementById('input-name').value;
-      babyProfile.birthDate = document.getElementById('input-birth-date').value;
-      babyProfile.startDate = document.getElementById('input-start-date').value;
-      saveAllToStorage();
-      updateAgeAndHeader();
-      alert('Збережено!');
+    function toggleAddProductForm() {
+      const form = document.getElementById('add-product-form');
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
     }
 
-    function addReactionLog() {
+    function addNewProduct() {
+      const name = document.getElementById('new-prod-name').value.trim();
+      const cat = document.getElementById('new-prod-cat').value;
+      const icon = document.getElementById('new-prod-icon').value.trim() || '🥣';
+      const age = document.getElementById('new-prod-age').value.trim() || '6 міс+';
+      const safe = document.getElementById('new-prod-safe').value.trim() || 'Приготувати на пару або запекти.';
+      const img = document.getElementById('new-prod-img').value.trim() || 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600&auto=format&fit=crop&q=80';
+
+      if (!name) { alert('Введіть назву продукту'); return; }
+
+      productsDB.push({ name, cat, icon, status: 'Заплановано', age, safe, img });
+      saveAllToStorage();
+      renderProducts();
+      updateProgress();
+      toggleAddProductForm();
+
+      document.getElementById('new-prod-name').value = '';
+      document.getElementById('new-prod-safe').value = '';
+      document.getElementById('new-prod-img').value = '';
+    }
+
+    // Управління журналом реакцій (Збереження, Редагування, Видалення)
+    function saveReactionLog() {
+      const editId = document.getElementById('editing-log-id').value;
       const prod = document.getElementById('log-product').value;
       const st = document.getElementById('log-status').value;
       const note = document.getElementById('log-note').value;
 
       if (!prod) { alert('Введіть назву продукту'); return; }
 
-      const log = {
-        date: new Date().toLocaleDateString('uk-UA'),
-        product: prod,
-        status: st,
-        note: note
-      };
+      if (editId) {
+        const logIndex = reactionLogs.findIndex(l => l.id == editId);
+        if (logIndex !== -1) {
+          reactionLogs[logIndex].product = prod;
+          reactionLogs[logIndex].status = st;
+          reactionLogs[logIndex].note = note;
+        }
+      } else {
+        const log = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString('uk-UA'),
+          product: prod,
+          status: st,
+          note: note
+        };
+        reactionLogs.unshift(log);
+      }
 
-      reactionLogs.unshift(log);
       saveAllToStorage();
       renderReactionLogs();
+      resetLogForm();
+    }
 
+    function editReactionLog(id) {
+      const log = reactionLogs.find(l => l.id == id);
+      if (!log) return;
+
+      document.getElementById('editing-log-id').value = log.id;
+      document.getElementById('log-product').value = log.product;
+      document.getElementById('log-status').value = log.status;
+      document.getElementById('log-note').value = log.note || '';
+
+      document.getElementById('btn-save-log').innerText = 'Оновити запис';
+      document.getElementById('btn-cancel-edit').style.display = 'block';
+    }
+
+    function deleteReactionLog(id) {
+      if (confirm('Видалити цей запис з журналу?')) {
+        reactionLogs = reactionLogs.filter(l => l.id != id);
+        saveAllToStorage();
+        renderReactionLogs();
+      }
+    }
+
+    function resetLogForm() {
+      document.getElementById('editing-log-id').value = '';
       document.getElementById('log-product').value = '';
       document.getElementById('log-note').value = '';
+      document.getElementById('btn-save-log').innerText = 'Зберегти запис';
+      document.getElementById('btn-cancel-edit').style.display = 'none';
     }
 
     function renderReactionLogs() {
@@ -533,12 +619,27 @@
         cont.innerHTML = `<div style="font-size:11px; color:var(--text-light);">Записів поки немає</div>`;
         return;
       }
-      cont.innerHTML = reactionLogs.slice(0, 5).map(l => `
+      cont.innerHTML = reactionLogs.map(l => `
         <div class="reaction-item">
-          <b>${l.date} - ${l.product}</b> (${l.status})
-          ${l.note ? `<br><span style="color:var(--text-light);">${l.note}</span>` : ''}
+          <div>
+            <b>${l.date} - ${l.product}</b> (${l.status})
+            ${l.note ? `<br><span style="color:var(--text-light);">${l.note}</span>` : ''}
+          </div>
+          <div class="reaction-actions">
+            <button class="btn-mini btn-outline" onclick="editReactionLog(${l.id})">✏️</button>
+            <button class="btn-mini btn-danger" onclick="deleteReactionLog(${l.id})">🗑️</button>
+          </div>
         </div>
       `).join('');
+    }
+
+    function saveProfile() {
+      babyProfile.name = document.getElementById('input-name').value;
+      babyProfile.birthDate = document.getElementById('input-birth-date').value;
+      babyProfile.startDate = document.getElementById('input-start-date').value;
+      saveAllToStorage();
+      updateAgeAndHeader();
+      alert('Збережено!');
     }
 
     function exportData() {
@@ -579,7 +680,7 @@
     function updateProgress() {
       const total = productsDB.length;
       const introduced = productsDB.filter(p => p.status === 'Введено').length;
-      const percent = Math.round((introduced / total) * 100);
+      const percent = total ? Math.round((introduced / total) * 100) : 0;
 
       document.getElementById('overall-count').innerText = `${introduced} / ${total}`;
       document.getElementById('overall-percent').innerText = `${percent}%`;
@@ -588,7 +689,7 @@
       const categories = ['Овочі', 'Каші', 'Фрукти', 'М\'ясо', 'Риба', 'Молочка', 'Бобові', 'Алергени'];
       const grid = document.getElementById('cat-progress-grid');
       grid.innerHTML = categories.map(cat => {
-        const catProds = productsDB.filter(p => p.cat === cat || (cat === 'Алергени' && p.cat === 'Алергени'));
+        const catProds = productsDB.filter(p => p.cat === cat);
         const catTotal = catProds.length;
         const catDone = catProds.filter(p => p.status === 'Введено').length;
         const catPct = catTotal ? Math.round((catDone / catTotal) * 100) : 0;
@@ -647,17 +748,16 @@
       document.getElementById('prod-count').innerText = `${filtered.length} продуктів`;
       container.innerHTML = filtered.map(p => {
         let stClass = p.status === 'Введено' ? 'status-safe' : (p.status === 'Тестується' ? 'status-testing' : 'status-planned');
-        let iconContent = p.img ? `<img src="${p.img}">` : (p.icon || '🥦');
         return `
           <div class="product-card" onclick="openProductModal('${p.name}')">
-            <div class="product-icon-box">${iconContent}</div>
+            <div class="product-icon-box">${p.icon || '🥦'}</div>
             <div class="product-info">
               <div class="product-header">
                 <span>${p.name}</span>
                 <span class="status-badge ${stClass}">${p.status}</span>
               </div>
               <div class="product-meta">Категорія: ${p.cat} • ${p.age}</div>
-              <div style="font-size:10px; color:var(--accent); font-weight:600; margin-top:4px;">Подивитися фото та деталі ➔</div>
+              <div style="font-size:10px; color:var(--accent); font-weight:600; margin-top:4px;">Подивитися фото подачі ➔</div>
             </div>
           </div>
         `;
