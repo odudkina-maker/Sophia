@@ -60,10 +60,9 @@
     .btn-accent { background: var(--accent); color: white; margin-top: 8px; }
     .btn-sm { padding: 4px 8px; font-size: 10px; width: auto; border-radius: 6px; }
 
-    .search-box, .input-field { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 12px; margin-bottom: 8px; outline: none; background: var(--bg); }
+    .search-box, .input-field, textarea, select { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 12px; margin-bottom: 8px; outline: none; background: var(--bg); }
     label { font-size: 11px; font-weight: 600; color: var(--text-light); margin-bottom: 4px; display: block; }
 
-    /* CALENDAR DYNAMIC */
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .cal-btn { background: var(--primary-light); border: none; color: var(--primary); padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -92,6 +91,8 @@
     .recipe-title { font-weight: 700; font-size: 13px; color: var(--primary); display: flex; justify-content: space-between; }
     .recipe-step { font-size: 11px; margin-top: 6px; line-height: 1.4; display: none; padding-top: 6px; border-top: 1px dashed var(--border); }
     .recipe-card.open .recipe-step { display: block; }
+
+    .reaction-item { background: var(--bg); border-left: 3px solid var(--accent); padding: 8px; border-radius: 6px; margin-bottom: 6px; font-size: 11px; }
   </style>
 </head>
 <body>
@@ -127,17 +128,27 @@
         <div class="cat-progress-grid" id="cat-progress-grid"></div>
       </div>
 
-      <div class="card" style="background: linear-gradient(135deg, #e8efe7 0%, #f4f8f3 100%); border: 1px solid var(--primary);">
-        <div class="card-title">
-          <span>🧠 Меню на сьогодні</span>
-          <span style="font-size: 10px; background:var(--primary); color:white; padding:2px 6px; border-radius:6px;">МОЗ</span>
-        </div>
-        <div style="font-size: 16px; font-weight: 700; color: var(--primary);" id="rec-product-name">🥦 Броколі</div>
-        <div style="background: #fff9f2; border-left: 3px solid var(--accent); padding: 8px; border-radius: 6px; margin-top: 8px; font-size: 11px;">
-          <strong style="color: var(--accent);">🥗 Безпечна подача:</strong>
-          <p style="margin-top: 2px;" id="rec-safe-text">Суцвіття на пару до м'якості. Ніжка 3-4 см для зручного тримання.</p>
-        </div>
-        <button class="btn btn-accent" onclick="openRecipeForToday('Броколі')">📖 Відкрити рецепт</button>
+      <!-- JOURNAL / REACTIONS -->
+      <div class="card">
+        <div class="card-title">📝 Запис реакції / Що їли сьогодні</div>
+        <label>Продукт:</label>
+        <input type="text" id="log-product" class="input-field" placeholder="Наприклад: Броколі 1/2 ч.л.">
+        
+        <label>Реакція / Стан:</label>
+        <select id="log-status" class="input-field">
+          <option value="🟢 Все добре">🟢 Все добре (без реакції)</option>
+          <option value="🟡 Невелике почервоніння">🟡 Невелике почервоніння</option>
+          <option value="🔴 Висип / Випорожнення">🔴 Висип / Випорожнення</option>
+          <option value="⚪️ Відмовилася їсти">⚪️ Відмовилася їсти</option>
+        </select>
+
+        <label>Примітка / Коментар:</label>
+        <textarea id="log-note" rows="2" class="input-field" placeholder="Їла з апетитом, реакції немає..."></textarea>
+        
+        <button class="btn btn-primary" onclick="addReactionLog()">Зберегти запис</button>
+
+        <div style="margin-top: 12px; font-weight: 700; font-size: 12px;">Останні записи:</div>
+        <div id="reaction-history" style="margin-top: 6px;"></div>
       </div>
     </section>
 
@@ -176,7 +187,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: PLAN (DYNAMIC CALENDAR) -->
+    <!-- TAB 4: PLAN -->
     <section id="tab-plan" class="tab-content">
       <div class="card">
         <div class="cal-header">
@@ -188,16 +199,10 @@
       </div>
     </section>
 
-    <!-- TAB 5: PROFILE -->
+    <!-- TAB 5: PROFILE & BACKUP -->
     <section id="tab-profile" class="tab-content">
       <div class="card">
         <div class="card-title">⚙️ Профіль дитини</div>
-        <div style="text-align:center; margin-bottom:14px;">
-          <img id="profile-avatar-preview" class="avatar" style="width:70px; height:70px; font-size:36px; display:none; margin: 0 auto;">
-          <div id="profile-avatar-emoji-preview" class="avatar" style="width:70px; height:70px; font-size:36px; margin: 0 auto;">👶</div>
-          <label for="upload-photo" class="btn btn-outline btn-sm" style="cursor:pointer; margin-top:8px;">📷 Оновити фото</label>
-          <input type="file" id="upload-photo" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
-        </div>
         <label>Ім'я дитини:</label>
         <input type="text" id="input-name" class="input-field" value="Софійка">
         
@@ -208,6 +213,15 @@
         <input type="date" id="input-start-date" class="input-field" value="2026-11-02">
 
         <button class="btn btn-primary" onclick="saveProfile()">Зберегти налаштування</button>
+      </div>
+
+      <div class="card" style="border: 1px dashed var(--primary);">
+        <div class="card-title">💾 Резервне копіювання даних</div>
+        <p style="font-size:11px; color:var(--text-light); margin-bottom: 8px;">Збережіть файл із прогресом та журналами на iPhone, щоб ніколи не втратити дані:</p>
+        <button class="btn btn-outline" onclick="exportData()" style="margin-bottom:8px;">📥 Скачати резервну копію (Backup)</button>
+        
+        <label for="import-file" class="btn btn-accent" style="cursor:pointer; text-align:center;">📤 Відновити з файлу копії</label>
+        <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)">
       </div>
     </section>
   </main>
@@ -221,61 +235,44 @@
   </nav>
 
   <script>
-    // PROFILE STATE
-    let babyProfile = JSON.parse(localStorage.getItem('babyProfile')) || {
-      name: "Софійка",
-      birthDate: "2026-05-02",
-      startDate: "2026-11-02"
-    };
-
+    // HARDCODED DEFAULTS (Ніколи не зникатимуть)
+    const DEFAULT_PROFILE = { name: "Софійка", birthDate: "2026-05-02", startDate: "2026-11-02" };
+    
+    let babyProfile = JSON.parse(localStorage.getItem('babyProfile')) || DEFAULT_PROFILE;
+    let reactionLogs = JSON.parse(localStorage.getItem('reactionLogs')) || [];
     let calendarDate = new Date();
 
-    const productsDB = [
+    const initialProducts = [
       { name: "Кабачок", cat: "Овочі", status: "Введено", age: "6 міс+", safe: "М'які брусочки на пару або моно-пюре." },
       { name: "Броколі", cat: "Овочі", status: "Тестується", age: "6 міс+", safe: "Суцвіття з ніжкою 3-4 см на пару." },
       { name: "Цвітна капуста", cat: "Овочі", status: "Введено", age: "6 міс+", safe: "Відварені м'які суцвіття." },
       { name: "Морква", cat: "Овочі", status: "Заплановано", age: "6 міс+", safe: "Довгі брусочки на пару до м'якості." },
       { name: "Гарбуз", cat: "Овочі", status: "Заплановано", age: "6 міс+", safe: "Запечений або зварений брусочками." },
       { name: "Батат", cat: "Овочі", status: "Заплановано", age: "6 міс+", safe: "Запечені м'які палички." },
-      { name: "Пастернак", cat: "Овочі", status: "Заплановано", age: "6.5 міс+", safe: "Відварений брусочками на пару." },
-      { name: "Корінь селери", cat: "Овочі", status: "Заплановано", age: "6.5 міс+", safe: "Запечений паличками." },
-      { name: "Картопля", cat: "Овочі", status: "Заплановано", age: "7 міс+", safe: "Пюре розведене овочевим відваром." },
-      { name: "Буряк", cat: "Овочі", status: "Заплановано", age: "7 міс+", safe: "Запечений або відварений до м'якості." },
       { name: "Гречка", cat: "Каші", status: "Введено", age: "6 міс+", safe: "Безглютенова, розварена каша." },
       { name: "Рис", cat: "Каші", status: "Заплановано", age: "6 міс+", safe: "Добре розварена рідкувата каша." },
       { name: "Кукурудзяна", cat: "Каші", status: "Заплановано", age: "6 міс+", safe: "Дрібна каша без цукру." },
-      { name: "Вівсянка", cat: "Каші", status: "Заплановано", age: "7 міс+", safe: "Добре розварені пластівці." },
-      { name: "Пшоно", cat: "Каші", status: "Заплановано", age: "8 міс+", safe: "Добре розварені зерна." },
-      { name: "Кускус", cat: "Каші", status: "Заплановано", age: "8 міс+", safe: "Запарений з краплею олії." },
       { name: "Яблуко", cat: "Фрукти", status: "Заплановано", age: "6.5 міс+", safe: "Тільки запечене або пропарене." },
       { name: "Груша", cat: "Фрукти", status: "Заплановано", age: "6.5 міс+", safe: "Дуже м'яка стигла груша." },
       { name: "Банан", cat: "Фрукти", status: "Заплановано", age: "6.5 міс+", safe: "Стиглий, розім'ятий виделкою." },
       { name: "Авокадо", cat: "Фрукти", status: "Заплановано", age: "6 міс+", safe: "Стигле, м'яке скибочками." },
-      { name: "Слива", cat: "Фрукти", status: "Заплановано", age: "7 міс+", safe: "Пропарена або пюре без шкірки." },
-      { name: "Персик", cat: "Фрукти", status: "Заплановано", age: "7 міс+", safe: "Дуже м'який або запечений." },
-      { name: "Лохина", cat: "Фрукти", status: "Заплановано", age: "7.5 міс+", safe: "Сплюснута між пальцями (не ціла!)." },
-      { name: "Малина", cat: "Фрукти", status: "Заплановано", age: "8 міс+", safe: "Свіжа, розім'ята виделкою." },
-      { name: "Чорниця", cat: "Фрукти", status: "Заплановано", age: "8 міс+", safe: "Розплюснута ягода." },
       { name: "Індичка", cat: "М'ясо", status: "Заплановано", age: "7 міс+", safe: "Пюре або парові фрикадельки." },
       { name: "Кролик", cat: "М'ясо", status: "Заплановано", age: "7 міс+", safe: "Ніжне дієтичне пюре." },
-      { name: "Яловичина / Телятина", cat: "М'ясо", status: "Заплановано", age: "7.5 міс+", safe: "Багате залізом пюре." },
-      { name: "Курка", cat: "М'ясо", status: "Заплановано", age: "8 міс+", safe: "Ніжне філе на пару." },
-      { name: "Нежирна свинина", cat: "М'ясо", status: "Заплановано", age: "8.5 міс+", safe: "Відварене фаршове пюре." },
       { name: "Хек / Тріска", cat: "Риба", status: "Заплановано", age: "8.5 міс+", safe: "Суворо без кісток, на пару." },
-      { name: "Лосось", cat: "Риба", status: "Заплановано", age: "9 міс+", safe: "Шматочки на пару, перевірені на кісточки." },
-      { name: "Судак", cat: "Риба", status: "Заплановано", age: "9 міс+", safe: "Філе на пару або тефтелі." },
       { name: "Яєчний жовток", cat: "Алергени", status: "Заплановано", age: "7 міс+", safe: "Зварений круто (починати з 1/8 ч.л.)." },
       { name: "Кисломолочний сир", cat: "Молочка", status: "Заплановано", age: "8 міс+", safe: "Дитячий сирок без цукру 5%." },
-      { name: "Дитячий кефір / Йогурт", cat: "Молочка", status: "Заплановано", age: "8.5 міс+", safe: "Натуральний без наповнювачів." },
-      { name: "Вершкове масло", cat: "Молочка", status: "Заплановано", age: "7 міс+", safe: "82% жирності, додавати 2-3г у каші." },
       { name: "Сочевиця червона", cat: "Бобові", status: "Заплановано", age: "8 міс+", safe: "Добре розварена у пюре." },
-      { name: "Зелений горошок", cat: "Бобові", status: "Заплановано", age: "8 міс+", safe: "Розім'ятий виделкою." },
-      { name: "Нут", cat: "Бобові", status: "Заплановано", age: "9 міс+", safe: "У вигляді хумусу без спецій." },
-      { name: "Оливкова олія", cat: "Бобові", status: "Введено", age: "6 міс+", safe: "1/2 ч.л. в теплі овочі." },
-      { name: "Лляна олія", cat: "Бобові", status: "Заплановано", age: "7 міс+", safe: "Кілька крапель у готові страви." }
+      { name: "Оливкова олія", cat: "Бобові", status: "Введено", age: "6 міс+", safe: "1/2 ч.л. в теплі овочі." }
     ];
 
+    let productsDB = JSON.parse(localStorage.getItem('productsDB')) || initialProducts;
     let currentCategory = "Всі";
+
+    function saveAllToStorage() {
+      localStorage.setItem('babyProfile', JSON.stringify(babyProfile));
+      localStorage.setItem('productsDB', JSON.stringify(productsDB));
+      localStorage.setItem('reactionLogs', JSON.stringify(reactionLogs));
+    }
 
     function updateAgeAndHeader() {
       document.getElementById('display-name').innerText = babyProfile.name;
@@ -287,7 +284,6 @@
       const start = new Date(babyProfile.startDate);
       const today = new Date();
 
-      // DYNAMIC AGE CALCULATION
       let months = (today.getFullYear() - birth.getFullYear()) * 12 + (today.getMonth() - birth.getMonth());
       let days = today.getDate() - birth.getDate();
       if (days < 0) {
@@ -304,38 +300,98 @@
         document.getElementById('display-age').innerText = `${months} міс. ${days} дн.`;
       }
 
-      // DYNAMIC WEANING DAY CALCULATION
       const diffTime = today - start;
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-
-      if (diffDays > 0) {
-        document.getElementById('display-day-count').innerText = `День ${diffDays}`;
-      } else {
-        document.getElementById('display-day-count').innerText = "Очікування";
-      }
+      document.getElementById('display-day-count').innerText = diffDays > 0 ? `День ${diffDays}` : "Очікування";
     }
 
     function saveProfile() {
       babyProfile.name = document.getElementById('input-name').value;
       babyProfile.birthDate = document.getElementById('input-birth-date').value;
       babyProfile.startDate = document.getElementById('input-start-date').value;
-
-      localStorage.setItem('babyProfile', JSON.stringify(babyProfile));
+      saveAllToStorage();
       updateAgeAndHeader();
-      alert('Профіль успішно оновлено!');
+      alert('Збережено!');
     }
 
-    function generateRecipes() {
-      return productsDB.map((p, i) => ({
-        id: i + 1,
-        title: `Приготування: ${p.name}`,
-        ingredient: p.name,
-        time: p.cat === 'М\'ясо' ? '25 хв' : (p.cat === 'Каші' ? '15 хв' : '10 хв'),
-        step: `<b>🥣 Варіант 1 (Пюре):</b> Промити/підготувати ${p.name.toLowerCase()}, відварити на пару до м'якості. Збити блендером з краплею олії.<br><br><b>👶 Варіант 2 (BLW-шматочки):</b> ${p.safe}`
+    function toggleStatus(prodName) {
+      const prod = productsDB.find(p => p.name === prodName);
+      if (prod) {
+        if (prod.status === 'Заплановано') prod.status = 'Тестується';
+        else if (prod.status === 'Тестується') prod.status = 'Введено';
+        else prod.status = 'Заплановано';
+        saveAllToStorage();
+        renderProducts();
+        updateProgress();
+      }
+    }
+
+    function addReactionLog() {
+      const prod = document.getElementById('log-product').value;
+      const st = document.getElementById('log-status').value;
+      const note = document.getElementById('log-note').value;
+
+      if (!prod) { alert('Введіть назву продукту'); return; }
+
+      const log = {
+        date: new Date().toLocaleDateString('uk-UA'),
+        product: prod,
+        status: st,
+        note: note
+      };
+
+      reactionLogs.unshift(log);
+      saveAllToStorage();
+      renderReactionLogs();
+
+      document.getElementById('log-product').value = '';
+      document.getElementById('log-note').value = '';
+    }
+
+    function renderReactionLogs() {
+      const cont = document.getElementById('reaction-history');
+      if (reactionLogs.length === 0) {
+        cont.innerHTML = `<div style="font-size:11px; color:var(--text-light);">Записів поки немає</div>`;
+        return;
+      }
+      cont.innerHTML = reactionLogs.slice(0, 5).map(l => `
+        <div class="reaction-item">
+          <b>${l.date} - ${l.product}</b> (${l.status})
+          ${l.note ? `<br><span style="color:var(--text-light);">${l.note}</span>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function exportData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+        babyProfile, productsDB, reactionLogs
       }));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `sofiya_backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
     }
 
-    const recipesDB = generateRecipes();
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported.babyProfile) babyProfile = imported.babyProfile;
+          if (imported.productsDB) productsDB = imported.productsDB;
+          if (imported.reactionLogs) reactionLogs = imported.reactionLogs;
+          saveAllToStorage();
+          location.reload();
+        } catch(err) {
+          alert('Помилка зчитування файлу!');
+        }
+      };
+      reader.readAsText(file);
+    }
 
     function updateProgress() {
       const total = productsDB.length;
@@ -365,36 +421,24 @@
       }).join('');
     }
 
-    /* FULL DYNAMIC CALENDAR ENGINE */
     function buildCalendar() {
       const grid = document.getElementById('calendar-grid');
       const year = calendarDate.getFullYear();
       const month = calendarDate.getMonth();
-
       const monthNames = ["Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"];
       document.getElementById('cal-month-title').innerText = `${monthNames[month]} ${year}`;
 
       const daysHeader = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
       let html = daysHeader.map(d => `<div class="cal-day-head">${d}</div>`).join('');
-
       const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
       const daysInMonth = new Date(year, month + 1, 0).getDate();
-
       const today = new Date();
 
-      for (let i = 0; i < firstDayIndex; i++) {
-        html += `<div class="cal-day empty"></div>`;
-      }
-
+      for (let i = 0; i < firstDayIndex; i++) html += `<div class="cal-day empty"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const isToday = today.getDate() === d && today.getMonth() === month && today.getFullYear() === year;
-        html += `
-          <div class="cal-day ${isToday ? 'today' : ''}">
-            <span class="cal-day-num">${d}</span>
-          </div>
-        `;
+        html += `<div class="cal-day ${isToday ? 'today' : ''}"><span class="cal-day-num">${d}</span></div>`;
       }
-
       grid.innerHTML = html;
     }
 
@@ -413,15 +457,11 @@
     function renderProducts() {
       const container = document.getElementById('product-list');
       const q = document.getElementById('product-search').value.toLowerCase();
-
       const filtered = productsDB.filter(p => {
         const matchesCat = (currentCategory === 'Всі') || (p.cat === currentCategory);
-        const matchesQuery = p.name.toLowerCase().includes(q);
-        return matchesCat && matchesQuery;
+        return matchesCat && p.name.toLowerCase().includes(q);
       });
-
       document.getElementById('prod-count').innerText = `${filtered.length} продуктів`;
-
       container.innerHTML = filtered.map(p => {
         let stClass = p.status === 'Введено' ? 'status-safe' : (p.status === 'Тестується' ? 'status-testing' : 'status-planned');
         return `
@@ -437,68 +477,37 @@
       }).join('');
     }
 
-    function toggleStatus(prodName) {
-      const prod = productsDB.find(p => p.name === prodName);
-      if (prod) {
-        if (prod.status === 'Заплановано') prod.status = 'Тестується';
-        else if (prod.status === 'Тестується') prod.status = 'Введено';
-        else prod.status = 'Заплановано';
-        renderProducts();
-        updateProgress();
-      }
-    }
-
     function filterCat(cat, event) {
       currentCategory = cat;
       document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
       if(event && event.target) event.target.classList.add('active');
       renderProducts();
     }
-
     function filterProducts() { renderProducts(); }
 
-    function renderRecipes(list = recipesDB) {
+    function generateRecipes() {
+      return productsDB.map((p, i) => ({
+        id: i + 1,
+        title: `Приготування: ${p.name}`,
+        ingredient: p.name,
+        time: p.cat === 'М\'ясо' ? '25 хв' : '10 хв',
+        step: `<b>🥣 Варіант 1 (Пюре):</b> Промити ${p.name.toLowerCase()}, відварити на пару до м'якості та збити блендером.<br><br><b>👶 Варіант 2 (BLW):</b> ${p.safe}`
+      }));
+    }
+
+    function renderRecipes(list = generateRecipes()) {
       const container = document.getElementById('recipes-list');
-      document.getElementById('recipe-count').innerText = `${list.length} рецептів`;
       container.innerHTML = list.map(r => `
         <div class="recipe-card" id="recipe-${r.id}" onclick="toggleRecipe(${r.id})">
-          <div class="recipe-title">
-            <span>${r.title}</span>
-            <span style="font-size:10px; color:var(--accent);">⏱ ${r.time}</span>
-          </div>
-          <div style="font-size:11px; color:var(--text-light); margin-top:2px;">Інгредієнт: ${r.ingredient}</div>
+          <div class="recipe-title"><span>${r.title}</span><span style="font-size:10px; color:var(--accent);">⏱ ${r.time}</span></div>
           <div class="recipe-step">${r.step}</div>
         </div>
       `).join('');
     }
-
     function toggleRecipe(id) { document.getElementById(`recipe-${id}`).classList.toggle('open'); }
     function filterRecipes() {
       const q = document.getElementById('recipe-search').value.toLowerCase();
-      renderRecipes(recipesDB.filter(r => r.title.toLowerCase().includes(q) || r.ingredient.toLowerCase().includes(q)));
-    }
-
-    function openRecipeForToday(name) {
-      switchTab('recipes');
-      document.getElementById('recipe-search').value = name;
-      filterRecipes();
-    }
-
-    function handlePhotoUpload(event) {
-      const file = event.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const imgUrl = e.target.result;
-          document.getElementById('header-avatar-img').src = imgUrl;
-          document.getElementById('header-avatar-img').style.display = 'block';
-          document.getElementById('header-avatar-emoji').style.display = 'none';
-          document.getElementById('profile-avatar-preview').src = imgUrl;
-          document.getElementById('profile-avatar-preview').style.display = 'inline-block';
-          document.getElementById('profile-avatar-emoji-preview').style.display = 'none';
-        }
-        reader.readAsDataURL(file);
-      }
+      renderRecipes(generateRecipes().filter(r => r.title.toLowerCase().includes(q) || r.ingredient.toLowerCase().includes(q)));
     }
 
     // INIT
@@ -507,6 +516,8 @@
     renderProducts();
     renderRecipes();
     updateProgress();
+    renderReactionLogs();
   </script>
 </body>
 </html>
+
