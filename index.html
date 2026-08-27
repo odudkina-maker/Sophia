@@ -25,12 +25,12 @@
 
     header { background: var(--card-bg); padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
     .profile-info { display: flex; align-items: center; gap: 12px; }
-    .avatar-container { position: relative; width: 44px; height: 44px; }
+    .avatar-container { position: relative; width: 44px; height: 44px; cursor: pointer; }
     .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 22px; object-fit: cover; border: 2px solid var(--primary); }
     .baby-name { font-size: 16px; font-weight: 700; color: var(--text); }
     .day-badge { background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
 
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 20px; z-index: 100; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); border-top: 1px solid var(--border); display: flex; justify-around; padding: 8px 0 20px; z-index: 100; }
     .nav-btn { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-light); font-size: 10px; font-weight: 500; width: 20%; cursor: pointer; }
     .nav-btn.active { color: var(--primary); font-weight: 700; }
     .nav-icon { font-size: 18px; }
@@ -41,6 +41,11 @@
 
     .card { background: var(--card-bg); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    .today-box { background: linear-gradient(135deg, #e8efe7 0%, #d8e5d6 100%); border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid #c4d6c1; }
+    .today-title { font-size: 11px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .today-food { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .today-tip { font-size: 11px; color: #4a5d46; line-height: 1.3; }
 
     .progress-overall-box { background: var(--primary-light); border-radius: 12px; padding: 12px; margin-bottom: 12px; text-align: center; }
     .progress-title { font-size: 12px; font-weight: 600; color: var(--primary); margin-bottom: 4px; }
@@ -58,7 +63,6 @@
     .btn-primary { background: var(--primary); color: white; }
     .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
     .btn-accent { background: var(--accent); color: white; margin-top: 8px; }
-    .btn-sm { padding: 4px 8px; font-size: 10px; width: auto; border-radius: 6px; }
 
     .search-box, .input-field, textarea, select { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 12px; margin-bottom: 8px; outline: none; background: var(--bg); }
     label { font-size: 11px; font-weight: 600; color: var(--text-light); margin-bottom: 4px; display: block; }
@@ -99,10 +103,11 @@
 
   <header>
     <div class="profile-info">
-      <div class="avatar-container">
+      <div class="avatar-container" onclick="document.getElementById('avatar-input').click()">
         <img id="header-avatar-img" class="avatar" style="display:none;">
         <div id="header-avatar-emoji" class="avatar">👶</div>
       </div>
+      <input type="file" id="avatar-input" accept="image/*" style="display:none;" onchange="uploadAvatar(event)">
       <div>
         <div class="baby-name" id="display-name">Софійка</div>
         <div style="font-size:10px; color:var(--text-light);" id="display-age">Обчислення...</div>
@@ -114,6 +119,14 @@
   <main>
     <!-- TAB 1: HOME -->
     <section id="tab-home" class="tab-content active">
+      
+      <!-- ЩО ДАЄМО СЬОГОДНІ -->
+      <div class="today-box">
+        <div class="today-title">🌟 Меню на сьогодні:</div>
+        <div class="today-food" id="today-food-name">Завантаження...</div>
+        <div class="today-tip" id="today-food-tip">Починайте з 1/2 чайної ложки вранці.</div>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span>📊 Прогрес прикорму</span>
@@ -128,9 +141,9 @@
         <div class="cat-progress-grid" id="cat-progress-grid"></div>
       </div>
 
-      <!-- JOURNAL / REACTIONS -->
+      <!-- JOURNAL -->
       <div class="card">
-        <div class="card-title">📝 Запис реакції / Що їли сьогодні</div>
+        <div class="card-title">📝 Запис реакції / Що їли</div>
         <label>Продукт:</label>
         <input type="text" id="log-product" class="input-field" placeholder="Наприклад: Броколі 1/2 ч.л.">
         
@@ -143,7 +156,7 @@
         </select>
 
         <label>Примітка / Коментар:</label>
-        <textarea id="log-note" rows="2" class="input-field" placeholder="Їла з апетитом, реакції немає..."></textarea>
+        <textarea id="log-note" rows="2" class="input-field" placeholder="Їла з апетитом..."></textarea>
         
         <button class="btn btn-primary" onclick="addReactionLog()">Зберегти запис</button>
 
@@ -157,9 +170,9 @@
       <div class="card">
         <div class="card-title">
           <span>База рецептів</span>
-          <span style="font-size:10px; color:var(--text-light);" id="recipe-count">42 рецепти</span>
+          <span style="font-size:10px; color:var(--text-light);" id="recipe-count">Рецепти</span>
         </div>
-        <input type="text" id="recipe-search" class="search-box" placeholder="🔍 Пошук рецепта чи інгредієнта..." oninput="filterRecipes()">
+        <input type="text" id="recipe-search" class="search-box" placeholder="🔍 Пошук рецепта..." oninput="filterRecipes()">
         <div id="recipes-list"></div>
       </div>
     </section>
@@ -169,7 +182,7 @@
       <div class="card">
         <div class="card-title">
           <span>Повна база продуктів</span>
-          <span style="font-size:10px; color:var(--text-light);" id="prod-count">42 продукти</span>
+          <span style="font-size:10px; color:var(--text-light);" id="prod-count">Продукти</span>
         </div>
         <input type="text" id="product-search" class="search-box" placeholder="🔍 Назва продукту..." oninput="filterProducts()">
         <div class="filter-chips" id="cat-chips">
@@ -203,6 +216,9 @@
     <section id="tab-profile" class="tab-content">
       <div class="card">
         <div class="card-title">⚙️ Профіль дитини</div>
+        
+        <button class="btn btn-outline" style="margin-bottom:12px;" onclick="document.getElementById('avatar-input').click()">📸 Змінити фото дитини</button>
+
         <label>Ім'я дитини:</label>
         <input type="text" id="input-name" class="input-field" value="Софійка">
         
@@ -216,8 +232,8 @@
       </div>
 
       <div class="card" style="border: 1px dashed var(--primary);">
-        <div class="card-title">💾 Резервне копіювання даних</div>
-        <p style="font-size:11px; color:var(--text-light); margin-bottom: 8px;">Збережіть файл із прогресом та журналами на iPhone, щоб ніколи не втратити дані:</p>
+        <div class="card-title">💾 Резервне копіювання</div>
+        <p style="font-size:11px; color:var(--text-light); margin-bottom: 8px;">Збережіть файл із прогресом на iPhone, щоб ніколи не втратити дані:</p>
         <button class="btn btn-outline" onclick="exportData()" style="margin-bottom:8px;">📥 Скачати резервну копію (Backup)</button>
         
         <label for="import-file" class="btn btn-accent" style="cursor:pointer; text-align:center;">📤 Відновити з файлу копії</label>
@@ -235,11 +251,11 @@
   </nav>
 
   <script>
-    // HARDCODED DEFAULTS (Ніколи не зникатимуть)
     const DEFAULT_PROFILE = { name: "Софійка", birthDate: "2026-05-02", startDate: "2026-11-02" };
     
     let babyProfile = JSON.parse(localStorage.getItem('babyProfile')) || DEFAULT_PROFILE;
     let reactionLogs = JSON.parse(localStorage.getItem('reactionLogs')) || [];
+    let avatarImgData = localStorage.getItem('babyAvatar') || null;
     let calendarDate = new Date();
 
     const initialProducts = [
@@ -274,6 +290,32 @@
       localStorage.setItem('reactionLogs', JSON.stringify(reactionLogs));
     }
 
+    function uploadAvatar(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          avatarImgData = e.target.result;
+          localStorage.setItem('babyAvatar', avatarImgData);
+          renderAvatar();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function renderAvatar() {
+      const img = document.getElementById('header-avatar-img');
+      const emoji = document.getElementById('header-avatar-emoji');
+      if (avatarImgData) {
+        img.src = avatarImgData;
+        img.style.display = 'block';
+        emoji.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        emoji.style.display = 'flex';
+      }
+    }
+
     function updateAgeAndHeader() {
       document.getElementById('display-name').innerText = babyProfile.name;
       document.getElementById('input-name').value = babyProfile.name;
@@ -303,6 +345,20 @@
       const diffTime = today - start;
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
       document.getElementById('display-day-count').innerText = diffDays > 0 ? `День ${diffDays}` : "Очікування";
+
+      // Оновлення «Що даємо сьогодні»
+      const testing = productsDB.find(p => p.status === 'Тестується');
+      const planned = productsDB.find(p => p.status === 'Заплановано');
+      if (testing) {
+        document.getElementById('today-food-name').innerText = `🥦 Тестуємо: ${testing.name}`;
+        document.getElementById('today-food-tip').innerHTML = `<b>Подача:</b> ${testing.safe}`;
+      } else if (planned) {
+        document.getElementById('today-food-name').innerText = `✨ Наступний продукт: ${planned.name}`;
+        document.getElementById('today-food-tip').innerHTML = `<b>Подача:</b> ${planned.safe}`;
+      } else {
+        document.getElementById('today-food-name').innerText = `🎉 Усі заплановані продукти введено!`;
+        document.getElementById('today-food-tip').innerText = `Можна розширювати раціон та комбінувати страви.`;
+      }
     }
 
     function saveProfile() {
@@ -323,6 +379,7 @@
         saveAllToStorage();
         renderProducts();
         updateProgress();
+        updateAgeAndHeader();
       }
     }
 
@@ -364,7 +421,7 @@
 
     function exportData() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
-        babyProfile, productsDB, reactionLogs
+        babyProfile, productsDB, reactionLogs, avatarImgData
       }));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
@@ -384,6 +441,10 @@
           if (imported.babyProfile) babyProfile = imported.babyProfile;
           if (imported.productsDB) productsDB = imported.productsDB;
           if (imported.reactionLogs) reactionLogs = imported.reactionLogs;
+          if (imported.avatarImgData) {
+            avatarImgData = imported.avatarImgData;
+            localStorage.setItem('babyAvatar', avatarImgData);
+          }
           saveAllToStorage();
           location.reload();
         } catch(err) {
@@ -511,6 +572,7 @@
     }
 
     // INIT
+    renderAvatar();
     updateAgeAndHeader();
     buildCalendar();
     renderProducts();
@@ -520,4 +582,3 @@
   </script>
 </body>
 </html>
-
