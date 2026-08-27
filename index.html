@@ -30,7 +30,7 @@
     .baby-name { font-size: 16px; font-weight: 700; color: var(--text); }
     .day-badge { background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
 
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); border-top: 1px solid var(--border); display: flex; justify-around; padding: 8px 0 20px; z-index: 100; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 20px; z-index: 100; }
     .nav-btn { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-light); font-size: 10px; font-weight: 500; width: 20%; cursor: pointer; }
     .nav-btn.active { color: var(--primary); font-weight: 700; }
     .nav-icon { font-size: 18px; }
@@ -44,7 +44,7 @@
 
     .today-box { background: linear-gradient(135deg, #e8efe7 0%, #d8e5d6 100%); border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid #c4d6c1; }
     .today-title { font-size: 11px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-    .today-food { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .today-food { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
     .today-tip { font-size: 11px; color: #4a5d46; line-height: 1.3; }
 
     .progress-overall-box { background: var(--primary-light); border-radius: 12px; padding: 12px; margin-bottom: 12px; text-align: center; }
@@ -80,11 +80,15 @@
     .chip { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 11px; white-space: nowrap; cursor: pointer; font-weight: 500; }
     .chip.active { background: var(--primary); color: white; border-color: var(--primary); }
 
-    .product-list { display: flex; flex-direction: column; gap: 8px; }
-    .product-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .product-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+    .product-list { display: flex; flex-direction: column; gap: 10px; }
+    .product-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: flex-start; }
+    .product-icon-box { font-size: 32px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .product-info { flex-grow: 1; }
+    .product-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; }
     .product-meta { font-size: 10px; color: var(--text-light); margin-top: 2px; }
-    .safe-text { font-size: 11px; background: var(--card-bg); border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 4px; margin-top: 6px; }
+    
+    .safe-box { background: var(--card-bg); border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 4px; margin-top: 6px; font-size: 11px; }
+    .safe-title { font-weight: 700; font-size: 10px; color: var(--accent); text-transform: uppercase; margin-bottom: 2px; }
 
     .status-badge { font-size: 9px; padding: 3px 8px; border-radius: 10px; font-weight: 700; display: inline-block; cursor: pointer; }
     .status-safe { background: #d4edda; color: #155724; }
@@ -259,26 +263,26 @@
     let calendarDate = new Date();
 
     const initialProducts = [
-      { name: "Кабачок", cat: "Овочі", status: "Введено", age: "6 міс+", safe: "М'які брусочки на пару або моно-пюре." },
-      { name: "Броколі", cat: "Овочі", status: "Тестується", age: "6 міс+", safe: "Суцвіття з ніжкою 3-4 см на пару." },
-      { name: "Цвітна капуста", cat: "Овочі", status: "Введено", age: "6 міс+", safe: "Відварені м'які суцвіття." },
-      { name: "Морква", cat: "Овочі", status: "Заплановано", age: "6 міс+", safe: "Довгі брусочки на пару до м'якості." },
-      { name: "Гарбуз", cat: "Овочі", status: "Заплановано", age: "6 міс+", safe: "Запечений або зварений брусочками." },
-      { name: "Батат", cat: "Овочі", status: "Заплановано", age: "6 міс+", safe: "Запечені м'які палички." },
-      { name: "Гречка", cat: "Каші", status: "Введено", age: "6 міс+", safe: "Безглютенова, розварена каша." },
-      { name: "Рис", cat: "Каші", status: "Заплановано", age: "6 міс+", safe: "Добре розварена рідкувата каша." },
-      { name: "Кукурудзяна", cat: "Каші", status: "Заплановано", age: "6 міс+", safe: "Дрібна каша без цукру." },
-      { name: "Яблуко", cat: "Фрукти", status: "Заплановано", age: "6.5 міс+", safe: "Тільки запечене або пропарене." },
-      { name: "Груша", cat: "Фрукти", status: "Заплановано", age: "6.5 міс+", safe: "Дуже м'яка стигла груша." },
-      { name: "Банан", cat: "Фрукти", status: "Заплановано", age: "6.5 міс+", safe: "Стиглий, розім'ятий виделкою." },
-      { name: "Авокадо", cat: "Фрукти", status: "Заплановано", age: "6 міс+", safe: "Стигле, м'яке скибочками." },
-      { name: "Індичка", cat: "М'ясо", status: "Заплановано", age: "7 міс+", safe: "Пюре або парові фрикадельки." },
-      { name: "Кролик", cat: "М'ясо", status: "Заплановано", age: "7 міс+", safe: "Ніжне дієтичне пюре." },
-      { name: "Хек / Тріска", cat: "Риба", status: "Заплановано", age: "8.5 міс+", safe: "Суворо без кісток, на пару." },
-      { name: "Яєчний жовток", cat: "Алергени", status: "Заплановано", age: "7 міс+", safe: "Зварений круто (починати з 1/8 ч.л.)." },
-      { name: "Кисломолочний сир", cat: "Молочка", status: "Заплановано", age: "8 міс+", safe: "Дитячий сирок без цукру 5%." },
-      { name: "Сочевиця червона", cat: "Бобові", status: "Заплановано", age: "8 міс+", safe: "Добре розварена у пюре." },
-      { name: "Оливкова олія", cat: "Бобові", status: "Введено", age: "6 міс+", safe: "1/2 ч.л. в теплі овочі." }
+      { name: "Кабачок", cat: "Овочі", icon: "🥒", status: "Введено", age: "6 міс+", safe: "М'які брусочки завдовжки з палець на пару або пюре." },
+      { name: "Броколі", cat: "Овочі", icon: "🥦", status: "Тестується", age: "6 міс+", safe: "Суцвіття з довгою ніжкою 3-4 см, зварене на пару до м'якості." },
+      { name: "Цвітна капуста", cat: "Овочі", icon: "🥦", status: "Введено", age: "6 міс+", safe: "М'які суцвіття на пару або однорідне пюре." },
+      { name: "Морква", cat: "Овочі", icon: "🥕", status: "Заплановано", age: "6 міс+", safe: "Довгі товсті брусочки на пару (повинні легко роздавлюватися пальцями)." },
+      { name: "Гарбуз", cat: "Овочі", icon: "🎃", status: "Заплановано", age: "6 міс+", safe: "Запечений скибочками або розім'ятий у пюре." },
+      { name: "Батат", cat: "Овочі", icon: "🍠", status: "Заплановано", age: "6 міс+", safe: "Запечені м'які палички." },
+      { name: "Гречка", cat: "Каші", icon: "🥣", status: "Введено", age: "6 міс+", safe: "Розварена густа або рідка каша без солі." },
+      { name: "Рис", cat: "Каші", status: "🌾", status: "Заплановано", age: "6 міс+", safe: "Добре розварений рис або каша." },
+      { name: "Кукурудзяна", cat: "Каші", icon: "🌽", status: "Заплановано", age: "6 міс+", safe: "Дрібний помол, розварена до м'якості." },
+      { name: "Яблуко", cat: "Фрукти", icon: "🍎", status: "Заплановано", age: "6.5 міс+", safe: "Тільки запечене або пропарене скибочками (не сире!)." },
+      { name: "Груша", cat: "Фрукти", icon: "🍐", status: "Заплановано", age: "6.5 міс+", safe: "Дуже м'яка стигла груша або запечена." },
+      { name: "Банан", cat: "Фрукти", icon: "🍌", status: "Заплановано", age: "6.5 міс+", safe: "Стиглий, половина банана із здертою шкіркою для зручного хвату." },
+      { name: "Авокадо", cat: "Фрукти", icon: "🥑", status: "Заплановано", age: "6 міс+", safe: "М'яка скибочка, можна обваляти в меленому насінні для хвату." },
+      { name: "Індичка", cat: "М'ясо", icon: "🍗", status: "Заплановано", age: "7 міс+", safe: "Ніжне пюре або довга волокниста паличка/фрикаделька." },
+      { name: "Кролик", cat: "М'ясо", icon: "🥩", status: "Заплановано", age: "7 міс+", safe: "Дієтичне пюре з додаванням краплі олії." },
+      { name: "Хек / Тріска", cat: "Риба", icon: "🐟", status: "Заплановано", age: "8.5 міс+", safe: "Ретельно перевірена на кістки, на пару." },
+      { name: "Яєчний жовток", cat: "Алергени", icon: "🥚", status: "Заплановано", age: "7 міс+", safe: "Зварений круто жовток (починати з 1/8 частини в пюре)." },
+      { name: "Кисломолочний сир", cat: "Молочка", icon: "🧀", status: "Заплановано", age: "8 міс+", safe: "Дитячий сирок 5% без цукру та добавок." },
+      { name: "Сочевиця червона", cat: "Бобові", icon: "🌱", status: "Заплановано", age: "8 міс+", safe: "Добре розварена та розім'ята у пюре." },
+      { name: "Оливкова олія", cat: "Бобові", icon: "🫒", status: "Введено", age: "6 міс+", safe: "некілько крапель (1/2 ч.л.) у теплі овочі." }
     ];
 
     let productsDB = JSON.parse(localStorage.getItem('productsDB')) || initialProducts;
@@ -346,17 +350,16 @@
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
       document.getElementById('display-day-count').innerText = diffDays > 0 ? `День ${diffDays}` : "Очікування";
 
-      // Оновлення «Що даємо сьогодні»
       const testing = productsDB.find(p => p.status === 'Тестується');
       const planned = productsDB.find(p => p.status === 'Заплановано');
       if (testing) {
-        document.getElementById('today-food-name').innerText = `🥦 Тестуємо: ${testing.name}`;
-        document.getElementById('today-food-tip').innerHTML = `<b>Подача:</b> ${testing.safe}`;
+        document.getElementById('today-food-name').innerHTML = `<span>${testing.icon || '🥦'}</span> <span>Тестуємо: ${testing.name}</span>`;
+        document.getElementById('today-food-tip').innerHTML = `<b>Безпечна подача:</b> ${testing.safe}`;
       } else if (planned) {
-        document.getElementById('today-food-name').innerText = `✨ Наступний продукт: ${planned.name}`;
-        document.getElementById('today-food-tip').innerHTML = `<b>Подача:</b> ${planned.safe}`;
+        document.getElementById('today-food-name').innerHTML = `<span>${planned.icon || '✨'}</span> <span>Наступний продукт: ${planned.name}</span>`;
+        document.getElementById('today-food-tip').innerHTML = `<b>Безпечна подача:</b> ${planned.safe}`;
       } else {
-        document.getElementById('today-food-name').innerText = `🎉 Усі заплановані продукти введено!`;
+        document.getElementById('today-food-name').innerText = `🎉 Усі заплановані продукты введено!`;
         document.getElementById('today-food-tip').innerText = `Можна розширювати раціон та комбінувати страви.`;
       }
     }
@@ -527,12 +530,18 @@
         let stClass = p.status === 'Введено' ? 'status-safe' : (p.status === 'Тестується' ? 'status-testing' : 'status-planned');
         return `
           <div class="product-card">
-            <div class="product-header">
-              <span>${p.name}</span>
-              <span class="status-badge ${stClass}" onclick="toggleStatus('${p.name}')">${p.status} ✏️</span>
+            <div class="product-icon-box">${p.icon || '🥦'}</div>
+            <div class="product-info">
+              <div class="product-header">
+                <span>${p.name}</span>
+                <span class="status-badge ${stClass}" onclick="toggleStatus('${p.name}')">${p.status} ✏️</span>
+              </div>
+              <div class="product-meta">Категорія: ${p.cat} • ${p.age}</div>
+              <div class="safe-box">
+                <div class="safe-title">🥑 Безпечна подача:</div>
+                ${p.safe}
+              </div>
             </div>
-            <div class="product-meta">Категорія: ${p.cat} • ${p.age}</div>
-            <div class="safe-text"><b>Подача:</b> ${p.safe}</div>
           </div>
         `;
       }).join('');
@@ -549,10 +558,10 @@
     function generateRecipes() {
       return productsDB.map((p, i) => ({
         id: i + 1,
-        title: `Приготування: ${p.name}`,
+        title: `${p.icon || '🥣'} Приготування: ${p.name}`,
         ingredient: p.name,
         time: p.cat === 'М\'ясо' ? '25 хв' : '10 хв',
-        step: `<b>🥣 Варіант 1 (Пюре):</b> Промити ${p.name.toLowerCase()}, відварити на пару до м'якості та збити блендером.<br><br><b>👶 Варіант 2 (BLW):</b> ${p.safe}`
+        step: `<b>🥣 Варіант 1 (Пюре):</b> Промити ${p.name.toLowerCase()}, відварити на пару до м'якості та збити блендером.<br><br><b>👶 Варіант 2 (BLW подача):</b> ${p.safe}`
       }));
     }
 
