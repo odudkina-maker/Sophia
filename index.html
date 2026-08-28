@@ -30,7 +30,7 @@
     .baby-name { font-size: 16px; font-weight: 700; color: var(--text); }
     .day-badge { background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
 
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 20px; z-index: 100; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); border-top: 1px solid var(--border); display: flex; justify-around; padding: 8px 0 20px; z-index: 100; }
     .nav-btn { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-light); font-size: 10px; font-weight: 500; width: 20%; cursor: pointer; }
     .nav-btn.active { color: var(--primary); font-weight: 700; }
     .nav-icon { font-size: 18px; }
@@ -74,15 +74,23 @@
     .search-box, .input-field, textarea, select { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 12px; margin-bottom: 8px; outline: none; background: var(--bg); }
     label { font-size: 11px; font-weight: 600; color: var(--text-light); margin-bottom: 4px; display: block; }
 
+    /* CALENDAR STYLES */
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .cal-btn { background: var(--primary-light); border: none; color: var(--primary); padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .cal-day-head { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-light); padding-bottom: 4px; }
-    .cal-day { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; min-height: 58px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; font-size: 10px; cursor: pointer; overflow: hidden; }
+    .cal-day { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; min-height: 58px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; font-size: 10px; cursor: pointer; overflow: hidden; transition: all 0.2s ease; }
     .cal-day.empty { background: transparent; border: none; cursor: default; }
     .cal-day.today { border: 2px solid var(--primary); background: var(--primary-light); }
+    .cal-day.selected { border: 2px solid var(--accent); background: #fff3e6; }
     .cal-day-num { font-weight: 700; font-size: 11px; margin-bottom: 2px; }
-    .cal-prod-tag { font-size: 8px; background: #ffffff; border: 1px solid var(--border); border-radius: 4px; padding: 1px 3px; text-align: center; width: 95%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .cal-prod-tag { font-size: 8px; border-radius: 4px; padding: 1px 3px; text-align: center; width: 95%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; font-weight: 600; }
+    .tag-safe { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .tag-testing { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    .tag-planned { background: #ffffff; color: #383d41; border: 1px solid var(--border); }
+
+    .day-details-box { background: var(--primary-light); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 12px; }
+    .day-details-title { font-weight: 700; font-size: 13px; color: var(--primary); margin-bottom: 6px; }
 
     .filter-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
     .chip { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 11px; white-space: nowrap; cursor: pointer; font-weight: 500; }
@@ -231,7 +239,7 @@
           </div>
           <input type="text" id="new-prod-age" class="input-field" placeholder="Рекомендований вік" value="6 міс+">
           <textarea id="new-prod-safe" class="input-field" placeholder="Опис безпечної подачі..."></textarea>
-          <input type="text" id="new-prod-img" class="input-field" placeholder="URL фото нарізки">
+          <input type="text" id="new-prod-img" class="input-field" placeholder="URL фото нарізки (необов'язково)">
           <button class="btn btn-primary" onclick="addNewProduct()">Зберегти продукт</button>
         </div>
 
@@ -252,7 +260,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: PLAN -->
+    <!-- TAB 4: PLAN & CALENDAR -->
     <section id="tab-plan" class="tab-content">
       <div class="card">
         <div class="cal-header">
@@ -260,8 +268,16 @@
           <div style="font-weight: 700; font-size: 14px; text-transform: capitalize;" id="cal-month-title">Серпень 2026</div>
           <button class="cal-btn" onclick="changeMonth(1)">▶</button>
         </div>
-        <div style="font-size:11px; color:var(--text-light); margin-bottom:8px;">📌 План автоматично коригується залежно від ваших відповідей:</div>
+        <div style="font-size:11px; color:var(--text-light); margin-bottom:8px;">📌 Натисніть на дату для перегляду деталей:</div>
         <div class="calendar-grid" id="calendar-grid"></div>
+
+        <!-- DETAILS PANEL BELOW CALENDAR -->
+        <div class="day-details-box" id="day-details-panel">
+          <div class="day-details-title" id="selected-date-title">Оберіть дату в календарі</div>
+          <div id="selected-date-content" style="font-size:12px; line-height:1.4;">
+            Натисніть на будь-який день, щоб побачити який продукт заплановано або було введено, а також записи реакцій.
+          </div>
+        </div>
       </div>
     </section>
 
@@ -300,7 +316,8 @@
     <div class="modal-card">
       <button class="modal-close" onclick="closeProductModal()">✕</button>
 
-      <div class="modal-img-container">
+      <!-- ТІЛЬКИ ЯКЩО ФОТО ПОДАЧІ ІСНУЄ -->
+      <div class="modal-img-container" id="modal-img-box">
         <img id="modal-real-img" src="" alt="Правильна подача продукту">
       </div>
 
@@ -342,76 +359,76 @@
       "Овочі": 1, "Каші": 2, "Фрукти": 3, "М'ясо": 4, "Алергени": 5, "Молочка": 6, "Риба": 7, "Бобові": 8, "Спеції та Олії": 9 
     };
 
-    // ПОВНА БАЗА З 51 ПРОДУКТУ
+    // БАЗА ПРОДУКТІВ ІЗ ТОЧНИМИ ФОТО БЕЗПЕЧНОЇ ПОДАЧІ АБО БЕЗ ФОТО
     const initialProducts = [
       // Овочі (11)
       { name: "Кабачок", cat: "Овочі", icon: "🥒", status: "Заплановано", age: "6 міс+", safe: "М'які брусочки завдовжки з палець на пару або пюре.", img: "https://images.unsplash.com/photo-1598170845058-12ef4a45753b?w=600&auto=format&fit=crop&q=80" },
       { name: "Броколі", cat: "Овочі", icon: "🥦", status: "Заплановано", age: "6 міс+", safe: "Суцвіття з довгою ніжкою (3-4 см), зварене на пару до м'якості.", img: "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=600&auto=format&fit=crop&q=80" },
       { name: "Цвітна капуста", cat: "Овочі", icon: "🥦", status: "Заплановано", age: "6 міс+", safe: "М'які суцвіття на пару або ніжне пюре.", img: "https://images.unsplash.com/photo-1568584711075-3d021a7c3ca3?w=600&auto=format&fit=crop&q=80" },
       { name: "Морква", cat: "Овочі", icon: "🥕", status: "Заплановано", age: "6 міс+", safe: "Довгі товсті брусочки на пару (легко роздавлюються пальцями).", img: "https://images.unsplash.com/photo-1590868309235-ea34bed7bd7f?w=600&auto=format&fit=crop&q=80" },
-      { name: "Гарбуз", cat: "Овочі", icon: "🎃", status: "Заплановано", age: "6 міс+", safe: "Запечений м'якими скибочками без шкірки.", img: "https://images.unsplash.com/photo-1570586437263-ab629fccc818?w=600&auto=format&fit=crop&q=80" },
-      { name: "Батат", cat: "Овочі", icon: "🍠", status: "Заплановано", age: "6 міс+", safe: "Запечені м'які палички.", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=600&auto=format&fit=crop&q=80" },
-      { name: "Картопля", cat: "Овочі", icon: "🥔", status: "Заплановано", age: "6 міс+", safe: "Варена до м'якості брусочками або пюре.", img: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=600&auto=format&fit=crop&q=80" },
-      { name: "Буряк", cat: "Овочі", icon: "🔴", status: "Заплановано", age: "7 міс+", safe: "Запечений або відварений м'якими соломками.", img: "https://images.unsplash.com/photo-1528825871115-3581a5387919?w=600&auto=format&fit=crop&q=80" },
-      { name: "Пастернак", cat: "Овочі", icon: "🥕", status: "Заплановано", age: "6.5 міс+", safe: "Відварений брусочками або в пюре.", img: "https://images.unsplash.com/photo-1590868309235-ea34bed7bd7f?w=600&auto=format&fit=crop&q=80" },
-      { name: "Селера (корінь)", cat: "Овочі", icon: "🌱", status: "Заплановано", age: "7 міс+", safe: "Запечена паличками або у складі овочевого супу-пюре.", img: "https://images.unsplash.com/photo-1598170845058-12ef4a45753b?w=600&auto=format&fit=crop&q=80" },
-      { name: "Кабачок жовтий", cat: "Овочі", icon: "🟡", status: "Заплановано", age: "6 міс+", safe: "М'які палички на пару.", img: "https://images.unsplash.com/photo-1598170845058-12ef4a45753b?w=600&auto=format&fit=crop&q=80" },
+      { name: "Гарбуз", cat: "Овочі", icon: "🎃", status: "Заплановано", age: "6 міс+", safe: "Запечений м'якими скибочками без шкірки.", img: "" },
+      { name: "Батат", cat: "Овочі", icon: "🍠", status: "Заплановано", age: "6 міс+", safe: "Запечені м'які палички.", img: "" },
+      { name: "Картопля", cat: "Овочі", icon: "🥔", status: "Заплановано", age: "6 міс+", safe: "Варена до м'якості брусочками або пюре.", img: "" },
+      { name: "Буряк", cat: "Овочі", icon: "🔴", status: "Заплановано", age: "7 міс+", safe: "Запечений або відварений м'якими соломками.", img: "" },
+      { name: "Пастернак", cat: "Овочі", icon: "🥕", status: "Заплановано", age: "6.5 міс+", safe: "Відварений брусочками або в пюре.", img: "" },
+      { name: "Селера (корінь)", cat: "Овочі", icon: "🌱", status: "Заплановано", age: "7 міс+", safe: "Запечена паличками або у складі овочевого супу-пюре.", img: "" },
+      { name: "Кабачок жовтий", cat: "Овочі", icon: "🟡", status: "Заплановано", age: "6 міс+", safe: "М'які палички на пару.", img: "" },
 
       // Каші (7)
       { name: "Гречка", cat: "Каші", icon: "🥣", status: "Заплановано", age: "6 міс+", safe: "Добре розварена густа або рідка каша без солі.", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
       { name: "Вівсянка", cat: "Каші", icon: "🌾", status: "Заплановано", age: "6.5 міс+", safe: "М'які плющені пластівці, добре розварені на воді.", img: "https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=600&auto=format&fit=crop&q=80" },
-      { name: "Кукурудзяна каша", cat: "Каші", icon: "🌽", status: "Заплановано", age: "6 міс+", safe: "Добре розварена ніжна каша.", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
-      { name: "Рис", cat: "Каші", icon: "🍚", status: "Заплановано", age: "6.5 міс+", safe: "Розварений круглий рис або рисова каша.", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
-      { name: "Пшоно", cat: "Каші", icon: "🟡", status: "Заплановано", age: "7 міс+", safe: "Добре розварена каша.", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
-      { name: "Киноа", cat: "Каші", icon: "🌾", status: "Заплановано", age: "7 міс+", safe: "Добре відварена до м'якості зернят.", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
-      { name: "Кускус", cat: "Каші", icon: "🥣", status: "Заплановано", age: "7 міс+", safe: "Запарений м'який кускус у суміші з пюре.", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
+      { name: "Кукурудзяна каша", cat: "Каші", icon: "🌽", status: "Заплановано", age: "6 міс+", safe: "Добре розварена ніжна каша.", img: "" },
+      { name: "Рис", cat: "Каші", icon: "🍚", status: "Заплановано", age: "6.5 міс+", safe: "Розварений круглий рис або рисова каша.", img: "" },
+      { name: "Пшоно", cat: "Каші", icon: "🟡", status: "Заплановано", age: "7 міс+", safe: "Добре розварена каша.", img: "" },
+      { name: "Киноа", cat: "Каші", icon: "🌾", status: "Заплановано", age: "7 міс+", safe: "Добре відварена до м'якості зернят.", img: "" },
+      { name: "Кускус", cat: "Каші", icon: "🥣", status: "Заплановано", age: "7 міс+", safe: "Запарений м'який кускус у суміші з пюре.", img: "" },
 
       // Фрукти (8)
       { name: "Яблуко", cat: "Фрукти", icon: "🍎", status: "Заплановано", age: "6.5 міс+", safe: "Тільки запечене або пропарене скибочками.", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&auto=format&fit=crop&q=80" },
       { name: "Груша", cat: "Фрукти", icon: "🍐", status: "Заплановано", age: "6.5 міс+", safe: "Дуже м'яка стигла груша або запечена скибочками.", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=600&auto=format&fit=crop&q=80" },
       { name: "Банан", cat: "Фрукти", icon: "🍌", status: "Заплановано", age: "6.5 міс+", safe: "Стиглий, половинка зі шкіркою для зручного хвату.", img: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=600&auto=format&fit=crop&q=80" },
       { name: "Авокадо", cat: "Фрукти", icon: "🥑", status: "Заплановано", age: "6 міс+", safe: "М'яка скибочка (обваляти в кунжуті чи гречці для хвату).", img: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=600&auto=format&fit=crop&q=80" },
-      { name: "Слива", cat: "Фрукти", icon: "🍑", status: "Заплановано", age: "7 міс+", safe: "М'яка пропарена без кісточки та шкірки.", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&auto=format&fit=crop&q=80" },
-      { name: "Персик", cat: "Фрукти", icon: "🍑", status: "Заплановано", age: "7 міс+", safe: "Дуже м'який стигла долька без шкірки.", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&auto=format&fit=crop&q=80" },
-      { name: "Черниця / Чорниця", cat: "Фрукти", icon: "🫐", status: "Заплановано", age: "7 міс+", safe: "Обов'язково роздавити кожну ягоду пальцями!", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&auto=format&fit=crop&q=80" },
-      { name: "Полуниця", cat: "Алергени", icon: "🍓", status: "Заплановано", age: "7 міс+", safe: "Роздавлена або порізана на 4 частини тонко.", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&auto=format&fit=crop&q=80" },
+      { name: "Слива", cat: "Фрукти", icon: "🍑", status: "Заплановано", age: "7 міс+", safe: "М'яка пропарена без кісточки та шкірки.", img: "" },
+      { name: "Персик", cat: "Фрукти", icon: "🍑", status: "Заплановано", age: "7 міс+", safe: "Дуже м'який стигла долька без шкірки.", img: "" },
+      { name: "Черниця / Чорниця", cat: "Фрукти", icon: "🫐", status: "Заплановано", age: "7 міс+", safe: "Обов'язково роздавити кожну ягоду пальцями!", img: "" },
+      { name: "Полуниця", cat: "Алергени", icon: "🍓", status: "Заплановано", age: "7 міс+", safe: "Роздавлена або порізана на 4 частини тонко.", img: "" },
 
       // М'ясо та Субпродукти (6)
-      { name: "Індичка", cat: "М'ясо", icon: "🍗", status: "Заплановано", age: "7 міс+", safe: "Ніжне пюре або довга волокниста паличка/фрикаделька.", img: "https://images.unsplash.com/photo-1514944288352-fffac99f0bdf?w=600&auto=format&fit=crop&q=80" },
-      { name: "Кролик", cat: "М'ясо", icon: "🥩", status: "Заплановано", age: "7 міс+", safe: "Відварене м'ясо розім'яте або порізане вздовж волокон.", img: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=600&auto=format&fit=crop&q=80" },
-      { name: "Курка", cat: "М'ясо", icon: "🍗", status: "Заплановано", age: "7 міс+", safe: "М'яке волокнисте філе або пюре.", img: "https://images.unsplash.com/photo-1514944288352-fffac99f0bdf?w=600&auto=format&fit=crop&q=80" },
-      { name: "Телятина", cat: "М'ясо", icon: "🥩", status: "Заплановано", age: "7.5 міс+", safe: "Ніжне пюре або м'які фрикадельки.", img: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=600&auto=format&fit=crop&q=80" },
-      { name: "Яловичина", cat: "М'ясо", icon: "🥩", status: "Заплановано", age: "7.5 міс+", safe: "Добре тушковане м'ясо, розібране на волокна.", img: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=600&auto=format&fit=crop&q=80" },
-      { name: "Печінка куряча", cat: "М'ясо", icon: "🥩", status: "Заплановано", age: "8 міс+", safe: "Ніжний паштет без солі (1 раз на тиждень).", img: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=600&auto=format&fit=crop&q=80" },
+      { name: "Індичка", cat: "М'ясо", icon: "🍗", status: "Заплановано", age: "7 міс+", safe: "Ніжне пюре або довга волокниста паличка/фрикаделька.", img: "" },
+      { name: "Кролик", cat: "М'ясо", icon: "🥩", status: "Заплановано", age: "7 міс+", safe: "Відварене м'ясо розім'яте або порізане вздовж волокон.", img: "" },
+      { name: "Курка", cat: "М'ясо", icon: "🍗", status: "Заплановано", age: "7 міс+", safe: "М'яке волокнисте філе або пюре.", img: "" },
+      { name: "Телятина", cat: "М'ясо", icon: "🥩", status: "Заплановано", age: "7.5 міс+", safe: "Ніжне пюре або м'які фрикадельки.", img: "" },
+      { name: "Яловичина", cat: "М'ясо", icon: "🥩", status: "Заплановано", age: "7.5 міс+", safe: "Добре тушковане м'ясо, розібране на волокна.", img: "" },
+      { name: "Печінка куряча", cat: "М'ясо", icon: "🥩", status: "Заплановано", age: "8 міс+", safe: "Ніжний паштет без солі (1 раз на тиждень).", img: "" },
 
       // Риба (4)
-      { name: "Хек", cat: "Риба", icon: "🐟", status: "Заплановано", age: "8.5 міс+", safe: "Перевірити на кістки! Шматочки на пару.", img: "https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=600&auto=format&fit=crop&q=80" },
-      { name: "Тріска", cat: "Риба", icon: "🐟", status: "Заплановано", age: "8.5 міс+", safe: "Філе на пару, ретельно очищене від кісток.", img: "https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=600&auto=format&fit=crop&q=80" },
-      { name: "Лосось", cat: "Алергени", icon: "🐟", status: "Заплановано", age: "8.5 міс+", safe: "Запечене філе без кісток шматочками.", img: "https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=600&auto=format&fit=crop&q=80" },
-      { name: "Судак", cat: "Риба", icon: "🐟", status: "Заплановано", age: "8.5 міс+", safe: "Парові котлетки або ніжне філе.", img: "https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=600&auto=format&fit=crop&q=80" },
+      { name: "Хек", cat: "Риба", icon: "🐟", status: "Заплановано", age: "8.5 міс+", safe: "Перевірити на кістки! Шматочки на пару.", img: "" },
+      { name: "Тріска", cat: "Риба", icon: "🐟", status: "Заплановано", age: "8.5 міс+", safe: "Філе на пару, ретельно очищене від кісток.", img: "" },
+      { name: "Лосось", cat: "Алергени", icon: "🐟", status: "Заплановано", age: "8.5 міс+", safe: "Запечене філе без кісток шматочками.", img: "" },
+      { name: "Судак", cat: "Риба", icon: "🐟", status: "Заплановано", age: "8.5 міс+", safe: "Парові котлетки або ніжне філе.", img: "" },
 
       // Молочка та Яйця (5)
-      { name: "Кисломолочний сир", cat: "Молочка", icon: "🧀", status: "Заплановано", age: "8 міс+", safe: "Дитячий сирок 5% без цукру.", img: "https://images.unsplash.com/photo-1559561853-08451507cbe7?w=600&auto=format&fit=crop&q=80" },
-      { name: "Йогурт грецький", cat: "Молочка", icon: "🥛", status: "Заплановано", age: "8 міс+", safe: "Натуральний без цукру та добавок.", img: "https://images.unsplash.com/photo-1559561853-08451507cbe7?w=600&auto=format&fit=crop&q=80" },
-      { name: "Вершкове масло", cat: "Молочка", icon: "🧈", status: "Заплановано", age: "7 міс+", safe: "Невелика грудочка (2-3г) у теплу кашу.", img: "https://images.unsplash.com/photo-1559561853-08451507cbe7?w=600&auto=format&fit=crop&q=80" },
-      { name: "Яєчний жовток", cat: "Алергени", icon: "🥚", status: "Заплановано", age: "7 міс+", safe: "Зварений круто (з 1/8 ч.л. у пюре).", img: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=600&auto=format&fit=crop&q=80" },
-      { name: "Яєчний білок", cat: "Алергени", icon: "🥚", status: "Заплановано", age: "7.5 міс+", safe: "Зварений круто, дрібно порізаний.", img: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=600&auto=format&fit=crop&q=80" },
+      { name: "Кисломолочний сир", cat: "Молочка", icon: "🧀", status: "Заплановано", age: "8 міс+", safe: "Дитячий сирок 5% без цукру.", img: "" },
+      { name: "Йогурт грецький", cat: "Молочка", icon: "🥛", status: "Заплановано", age: "8 міс+", safe: "Натуральний без цукру та добавок.", img: "" },
+      { name: "Вершкове масло", cat: "Молочка", icon: "🧈", status: "Заплановано", age: "7 міс+", safe: "Невелика грудочка (2-3г) у теплу кашу.", img: "" },
+      { name: "Яєчний жовток", cat: "Алергени", icon: "🥚", status: "Заплановано", age: "7 міс+", safe: "Зварений круто (з 1/8 ч.л. у пюре).", img: "" },
+      { name: "Яєчний білок", cat: "Алергени", icon: "🥚", status: "Заплановано", age: "7.5 міс+", safe: "Зварений круто, дрібно порізаний.", img: "" },
 
       // Бобові (4)
-      { name: "Сочевиця червона", cat: "Бобові", icon: "🌱", status: "Заплановано", age: "8 міс+", safe: "Добре розварена у пюре або суп.", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
-      { name: "Нут", cat: "Бобові", icon: "🧆", status: "Заплановано", age: "8.5 міс+", safe: "Очищений від шкірки і роздавлений в хумус.", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
-      { name: "Зелений горошок", cat: "Бобові", icon: "🫛", status: "Заплановано", age: "7.5 міс+", safe: "Обов'язково роздавити кожну горошину!", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
-      { name: "Квасоля біла", cat: "Бобові", icon: "🫘", status: "Заплановано", age: "8.5 міс+", safe: "Добре розварена та розім'ята виделкою.", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80" },
+      { name: "Сочевиця червона", cat: "Бобові", icon: "🌱", status: "Заплановано", age: "8 міс+", safe: "Добре розварена у пюре або суп.", img: "" },
+      { name: "Нут", cat: "Бобові", icon: "🧆", status: "Заплановано", age: "8.5 міс+", safe: "Очищений від шкірки і роздавлений в хумус.", img: "" },
+      { name: "Зелений горошок", cat: "Бобові", icon: "🫛", status: "Заплановано", age: "7.5 міс+", safe: "Обов'язково роздавити кожну горошину!", img: "" },
+      { name: "Квасоля біла", cat: "Бобові", icon: "🫘", status: "Заплановано", age: "8.5 міс+", safe: "Добре розварена та розім'ята виделкою.", img: "" },
 
       // Інші Алергени (4)
-      { name: "Арахісова паста", cat: "Алергени", icon: "🥜", status: "Заплановано", age: "6 міс+", safe: "Тонким шаром розвести у воді/пюре (не давати грудками!).", img: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=600&auto=format&fit=crop&q=80" },
-      { name: "Кунжутна паста (Тахіні)", cat: "Алергени", icon: "🌱", status: "Заплановано", age: "7 міс+", safe: "Кілька крапель у кашу або овочі.", img: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=600&auto=format&fit=crop&q=80" },
-      { name: "Мигдалева паста", cat: "Алергени", icon: "🌰", status: "Заплановано", age: "7 міс+", safe: "1/4 ч.л. розведена в каші.", img: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=600&auto=format&fit=crop&q=80" },
-      { name: "Гливи / Печериці", cat: "Алергени", icon: "🍄", status: "Заплановано", age: "10 міс+", safe: "Дрібно подрібнені тушковані гриби.", img: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=600&auto=format&fit=crop&q=80" },
+      { name: "Арахісова паста", cat: "Алергени", icon: "🥜", status: "Заплановано", age: "6 міс+", safe: "Тонким шаром розвести у воді/пюре (не давати грудками!).", img: "" },
+      { name: "Кунжутна паста (Тахіні)", cat: "Алергени", icon: "🌱", status: "Заплановано", age: "7 міс+", safe: "Кілька крапель у кашу або овочі.", img: "" },
+      { name: "Мигдалева паста", cat: "Алергени", icon: "🌰", status: "Заплановано", age: "7 міс+", safe: "1/4 ч.л. розведена в каші.", img: "" },
+      { name: "Гливи / Печериці", cat: "Алергени", icon: "🍄", status: "Заплановано", age: "10 міс+", safe: "Дрібно подрібнені тушковані гриби.", img: "" },
 
       // Спеції та Олії (2)
-      { name: "Оливкова олія", cat: "Спеції та Олії", icon: "🫒", status: "Заплановано", age: "6 міс+", safe: "Кілька крапель (1/2 ч.л.) у готову страву.", img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&auto=format&fit=crop&q=80" },
-      { name: "Кріп / Петрушка", cat: "Спеції та Олії", icon: "🌿", status: "Заплановано", age: "7 міс+", safe: "Дрібно посічена зелень у суп чи пюре.", img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&auto=format&fit=crop&q=80" }
+      { name: "Оливкова олія", cat: "Спеції та Олії", icon: "🫒", status: "Заплановано", age: "6 міс+", safe: "Кілька крапель (1/2 ч.л.) у готову страву.", img: "" },
+      { name: "Кріп / Петрушка", cat: "Спеції та Олії", icon: "🌿", status: "Заплановано", age: "7 міс+", safe: "Дрібно посічена зелень у суп чи пюре.", img: "" }
     ];
 
     let babyProfile = JSON.parse(localStorage.getItem('babyProfile')) || DEFAULT_PROFILE;
@@ -422,9 +439,9 @@
     let selectedModalProduct = null;
     let currentTodayCombination = null;
     let currentCategory = "Всі";
+    let selectedCalDay = new Date().getDate();
 
     let storedDB = JSON.parse(localStorage.getItem('productsDB'));
-    // Якщо база злетіла або застаріла — оновлюємо до 51 продукту
     let productsDB = (storedDB && storedDB.length >= 50) ? storedDB : initialProducts;
 
     function saveAllToStorage() {
@@ -547,7 +564,7 @@
     function nextTodayOffer() {
       offerIndex++;
       renderTodayOffer();
-      buildCalendar(); // Автоматичне корегування календаря!
+      buildCalendar();
     }
 
     function acceptTodayOffer() {
@@ -557,7 +574,7 @@
         saveAllToStorage();
         updateProgress();
         renderProducts();
-        buildCalendar(); // Автоматично оновлюємо календар
+        buildCalendar();
         alert(`Продукт "${currentTodayCombination.main.name}" переведено у статус "Тестується".`);
       }
     }
@@ -572,8 +589,17 @@
       document.getElementById('modal-safe-text').innerText = prod.safe;
       document.getElementById('modal-status-select').value = prod.status;
 
+      // ЛОГІКА ПЕРЕВІРКИ НАЯВНОСТІ ФОТО
+      const imgBox = document.getElementById('modal-img-box');
       const imgEl = document.getElementById('modal-real-img');
-      imgEl.src = prod.img || 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600&auto=format&fit=crop&q=80';
+
+      if (prod.img && prod.img.trim() !== '') {
+        imgEl.src = prod.img;
+        imgBox.style.display = 'flex';
+      } else {
+        // Повертаємось до версії БЕЗ ФОТО
+        imgBox.style.display = 'none';
+      }
 
       document.getElementById('product-modal').classList.add('active');
     }
@@ -603,7 +629,7 @@
       const icon = document.getElementById('new-prod-icon').value.trim() || '🥣';
       const age = document.getElementById('new-prod-age').value.trim() || '6 міс+';
       const safe = document.getElementById('new-prod-safe').value.trim() || 'Приготувати на пару або запекти.';
-      const img = document.getElementById('new-prod-img').value.trim() || 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600&auto=format&fit=crop&q=80';
+      const img = document.getElementById('new-prod-img').value.trim();
 
       if (!name) { alert('Введіть назву'); return; }
 
@@ -646,6 +672,7 @@
       saveAllToStorage();
       renderReactionLogs();
       resetLogForm();
+      buildCalendar();
     }
 
     function editReactionLog(id) {
@@ -666,6 +693,7 @@
         reactionLogs = reactionLogs.filter(l => l.id != id);
         saveAllToStorage();
         renderReactionLogs();
+        buildCalendar();
       }
     }
 
@@ -769,7 +797,7 @@
       }).join('');
     }
 
-    // Автоматичне побудування планів та корегування календаря
+    // НОВИЙ ІНФОРМАТИВНИЙ КАЛЕНДАР З КЛІКОМ ТА ДЕТАЛЯМИ ВНИЗУ
     function buildCalendar() {
       const grid = document.getElementById('calendar-grid');
       const year = calendarDate.getFullYear();
@@ -783,33 +811,87 @@
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const today = new Date();
 
-      // Генерація черги продуктів за рекомендаціями
       const planQueue = productsDB.slice().sort((a, b) => (CATEGORY_PRIORITY[a.cat] || 99) - (CATEGORY_PRIORITY[b.cat] || 99));
 
       for (let i = 0; i < firstDayIndex; i++) html += `<div class="cal-day empty"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const isToday = today.getDate() === d && today.getMonth() === month && today.getFullYear() === year;
+        const isSelected = selectedCalDay === d;
         
-        // Визначення орієнтовного продукту на день
-        let dayProdTag = '';
-        if (isToday && currentTodayCombination) {
-          dayProdTag = `<div class="cal-prod-tag" style="background:#d4edda; font-weight:700;">${currentTodayCombination.main.name}</div>`;
-        } else {
-          const prodIdx = (d + offerIndex) % planQueue.length;
-          const plannedProd = planQueue[prodIdx];
-          if (plannedProd) {
-            dayProdTag = `<div class="cal-prod-tag">${plannedProd.icon || ''} ${plannedProd.name}</div>`;
-          }
+        const prodIdx = (d + offerIndex) % planQueue.length;
+        const plannedProd = planQueue[prodIdx];
+
+        let tagClass = 'tag-planned';
+        if (plannedProd) {
+          if (plannedProd.status === 'Введено') tagClass = 'tag-safe';
+          else if (plannedProd.status === 'Тестується' || isToday) tagClass = 'tag-testing';
         }
 
+        let dayProdTag = plannedProd ? `<div class="cal-prod-tag ${tagClass}">${plannedProd.icon || ''} ${plannedProd.name}</div>` : '';
+
         html += `
-          <div class="cal-day ${isToday ? 'today' : ''}">
+          <div class="cal-day ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" onclick="selectCalDate(${d})">
             <span class="cal-day-num">${d}</span>
             ${dayProdTag}
           </div>
         `;
       }
       grid.innerHTML = html;
+      renderCalDayDetails(selectedCalDay);
+    }
+
+    function selectCalDate(day) {
+      selectedCalDay = day;
+      buildCalendar();
+    }
+
+    function renderCalDayDetails(day) {
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const monthNames = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
+      
+      const titleEl = document.getElementById('selected-date-title');
+      const contentEl = document.getElementById('selected-date-content');
+
+      const dateStrFormatted = `${day} ${monthNames[month]} ${year}`;
+      const searchDateStr = new Date(year, month, day).toLocaleDateString('uk-UA');
+
+      titleEl.innerText = `📅 Деталі за ${dateStrFormatted}:`;
+
+      const planQueue = productsDB.slice().sort((a, b) => (CATEGORY_PRIORITY[a.cat] || 99) - (CATEGORY_PRIORITY[b.cat] || 99));
+      const prodIdx = (day + offerIndex) % planQueue.length;
+      const plannedProd = planQueue[prodIdx];
+
+      const dayLogs = reactionLogs.filter(l => l.date === searchDateStr);
+
+      let contentHtml = '';
+
+      if (plannedProd) {
+        let stBadge = plannedProd.status === 'Введено' ? '🟢 Введено' : (plannedProd.status === 'Тестується' ? '🟡 Тестується' : '⚪️ Заплановано');
+        contentHtml += `
+          <div style="margin-bottom:8px;">
+            <b>Продукт дня:</b> ${plannedProd.icon || ''} <b>${plannedProd.name}</b> (${plannedProd.cat})<br>
+            <b>Статус у базі:</b> ${stBadge}<br>
+            <span style="color:var(--text-light); font-size:11px;"><b>Подача:</b> ${plannedProd.safe}</span>
+          </div>
+        `;
+      }
+
+      if (dayLogs.length > 0) {
+        contentHtml += `<div style="font-weight:700; margin-top:8px; border-top:1px solid var(--border); padding-top:6px;">Записи в журналі za цей день:</div>`;
+        dayLogs.forEach(l => {
+          contentHtml += `
+            <div style="background:white; border-radius:6px; padding:6px; margin-top:4px; border:1px solid var(--border);">
+              <b>${l.product}</b> — ${l.status}
+              ${l.note ? `<br><span style="color:var(--text-light); font-size:11px;">${l.note}</span>` : ''}
+            </div>
+          `;
+        });
+      } else {
+        contentHtml += `<div style="color:var(--text-light); font-size:11px; margin-top:4px;">Записів реакцій на цю дату немає.</div>`;
+      }
+
+      contentEl.innerHTML = contentHtml;
     }
 
     function changeMonth(offset) {
@@ -843,7 +925,7 @@
                 <span class="status-badge ${stClass}">${p.status}</span>
               </div>
               <div class="product-meta">Категорія: ${p.cat} • ${p.age}</div>
-              <div style="font-size:10px; color:var(--accent); font-weight:600; margin-top:4px;">Подивитися фото подачі ➔</div>
+              <div style="font-size:10px; color:var(--accent); font-weight:600; margin-top:4px;">Відкрити правила подачі ➔</div>
             </div>
           </div>
         `;
@@ -858,11 +940,9 @@
     }
     function filterProducts() { renderProducts(); }
 
-    // ГЕНЕРАЦІЯ ОДНОДИСЦИПЛІНАРНИХ ТА КОМБІНОВАНИХ РЕЦЕПТІВ
     function generateRecipes() {
       let recipes = [];
       
-      // Якщо на головній обрано комбінацію — створюємо спеціальний комбінований рецепт
       if (currentTodayCombination && currentTodayCombination.isCombo) {
         const main = currentTodayCombination.main;
         const base = currentTodayCombination.base;
@@ -881,14 +961,13 @@
         });
       }
 
-      // Базові рецепти для кожного з 51 продуктів
       productsDB.forEach((p, i) => {
         recipes.push({
           id: i + 1,
           title: `${p.icon || '🥣'} Приготування: ${p.name}`,
           ingredient: p.name,
           time: p.cat === 'М\'ясо' ? '25 хв' : '10 хв',
-          step: `<b>🥣 Пюре / Каша:</b> Промити ${p.name.toLowerCase()}, відварити до м'якості та подрібнити.<br><br><b>👶 Безопасна подача (BLW):</b> ${p.safe}`
+          step: `<b>🥣 Пюре / Каша:</b> Промити ${p.name.toLowerCase()}, відварити до м'якості та подрібнити.<br><br><b>👶 Безпечна подача (BLW):</b> ${p.safe}`
         });
       });
 
